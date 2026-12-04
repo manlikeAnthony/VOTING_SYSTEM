@@ -1,0 +1,16 @@
+# secrets and local data
+.env
+.env.*
+!.env.example
+db.sqlite3
+
+# python
+__pycache__/
+*.pyc
+.venv/
+.venv*/
+venv/
+
+# editors
+.vscode/
+.idea/
