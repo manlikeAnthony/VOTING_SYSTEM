@@ -1,0 +1,66 @@
+/* Only what Bootstrap can't do: brand colours, background and glass effect. */
+:root {
+  --castit-card: #a97358;
+  --castit-input: #b5c488;
+  --castit-btn: #94a070;
+  --castit-green: #2f5d1e;
+  --castit-ink: #1f3a1a;
+}
+
+.login {
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+}
+
+/* Keeps the panel from stretching on big screens */
+.login__panel {
+  max-width: 980px;
+  background: rgba(255, 255, 255, 0.18);
+  border-color: #6b8e3a !important;
+  backdrop-filter: blur(3px);
+}
+
+.login__logo { max-width: 300px; }
+.login__logo-sm { max-width: 190px; }
+
+.login__card {
+  background: var(--castit-card);
+  color: var(--castit-ink);
+  border: 1px solid #5f8f3d;
+}
+
+.login__title {
+  font-family: "Alike", serif;
+  color: var(--castit-green);
+  text-shadow: 0 3px 4px rgba(0, 0, 0, 0.25);
+}
+
+.login__input,
+.login__input:focus {
+  background-color: var(--castit-input);
+  color: var(--castit-ink);
+}
+.login__input:focus {
+  box-shadow: 0 0 0 0.2rem rgba(47, 93, 30, 0.45);
+}
+
+/* Bootstrap button theming through its own CSS variables */
+.login__btn {
+  --bs-btn-bg: var(--castit-btn);
+  --bs-btn-color: var(--castit-ink);
+  --bs-btn-border-color: transparent;
+  --bs-btn-hover-bg: #a3af80;
+  --bs-btn-hover-color: var(--castit-ink);
+  --bs-btn-hover-border-color: transparent;
+  --bs-btn-active-bg: #86925f;
+  --bs-btn-active-color: var(--castit-ink);
+  --bs-btn-active-border-color: transparent;
+  --bs-btn-focus-shadow-rgb: 47, 93, 30;
+  font-family: "Alike", serif;
+}
+
+.login__rule {
+  border-color: var(--castit-green);
+  opacity: 1;
+}
