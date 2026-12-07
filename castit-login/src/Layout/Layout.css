@@ -97,14 +97,14 @@
 /* Voter sidebar (new look) */
 .ci-logo { width: 170px; max-width: 100%; display: block; }
 .ci-voter .ci-nav-link {
-  position: relative; font-family: "Poppins", sans-serif; font-weight: 600; font-size: 0.95rem;
+  position: relative; font-family: "Karla", sans-serif; font-weight: 600; font-size: 0.95rem;
   color: var(--ci-peach); padding: 0.55rem 0.9rem; white-space: nowrap;
 }
 .ci-voter .ci-nav-link i { font-size: 1.3rem; color: #8c9a86; }
 .ci-voter .ci-nav-link:hover { color: #f3b896; }
-.ci-voter .ci-nav-link.active { color: var(--ci-orange); }
+.ci-voter .ci-nav-link.active { color: #fff; background: #34503a; border-radius: 0.75rem; }
 .ci-voter .ci-nav-link.active i { color: #fff; }
-.ci-voter .ci-logout { font-family: "Poppins", sans-serif; font-weight: 600; font-size: 0.95rem; color: var(--ci-peach); padding: 0.5rem 1rem; }
+.ci-voter .ci-logout { font-family: "Karla", sans-serif; font-weight: 600; font-size: 0.95rem; color: var(--ci-peach); padding: 0.5rem 1rem; }
 .ci-voter .ci-logout:hover { color: #f3b896; }
 .ci-voter .ci-logout i { font-size: 1.5rem; color: #8c9a86; }
 @media (min-width: 768px) {
@@ -117,9 +117,55 @@
   .ci-voter .ci-logout { padding-left: 2rem; }
 }
 
+/* Compact, touch friendly navigation on phones; the full sidebar returns on desktop. */
+@media (max-width: 767.98px) {
+  .ci-sidebar {
+    padding: 0.75rem 1rem !important;
+    gap: 0.35rem;
+    box-shadow: 0 8px 24px rgb(31 45 28 / 8%);
+  }
+  .ci-sidebar > a { align-self: flex-start; }
+  .ci-admin .ci-brand-mark { width: 34px; height: 34px; font-size: 1.05rem; }
+  .ci-admin .ci-sidebar .fs-4 { font-size: 1.2rem !important; }
+  .ci-sidebar > nav {
+    flex: 0 0 auto !important;
+    width: calc(100% + 2rem);
+    margin: 0 -1rem !important;
+    padding: 0.15rem 1rem 0.25rem;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .ci-sidebar > nav::-webkit-scrollbar { display: none; }
+  .ci-admin .ci-nav-link, .ci-voter .ci-nav-link { padding: 0.5rem 0.75rem; font-size: 0.9rem; }
+  .ci-admin .ci-nav-link i, .ci-voter .ci-nav-link i { font-size: 1rem; }
+  .ci-voter .ci-nav-link.active::before { display: none; }
+  .ci-voter .ci-logo { width: 120px; }
+  .ci-main { padding: 1.1rem !important; }
+  .ci-main h1 { font-size: clamp(1.65rem, 6vw, 2rem); }
+  .ci-main .table-responsive { border-radius: 1rem; }
+  .ci-table { min-width: 600px; }
+}
+
+@media (max-width: 420px) {
+  .ci-sidebar { padding-inline: 0.75rem !important; }
+  .ci-sidebar > nav { width: calc(100% + 1.5rem); margin-inline: -0.75rem !important; padding-inline: 0.75rem; }
+  .ci-nav-link { gap: 0.45rem !important; }
+  .ci-main { padding: 0.9rem !important; }
+  .ci-app .btn-lg { --bs-btn-padding-y: 0.55rem; --bs-btn-padding-x: 0.85rem; --bs-btn-font-size: 1rem; }
+}
+
 /* ---------- Cards / notes ---------- */
-.ci-card { background: #fff; border: 1px solid var(--ci-border); border-radius: 1rem; }
-.ci-stat { background: var(--ci-chip); border-radius: 1rem; }
+.ci-card {
+  background: linear-gradient(145deg, #fff 0%, #fff 68%, color-mix(in srgb, var(--ci-bg) 18%, #fff) 100%);
+  border: 1px solid var(--ci-border);
+  border-radius: 1rem;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 90%);
+}
+.ci-stat {
+  background: linear-gradient(145deg, color-mix(in srgb, var(--ci-chip) 74%, #fff), var(--ci-chip));
+  border-radius: 1rem;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 65%);
+}
 .ci-note { background: var(--ci-note-bg); color: var(--ci-note-fg); border-radius: 0.9rem; font-weight: 500; }
 .ci-banner { background: #f3e6c8; color: #6b3d1a; border-radius: 0.9rem; }
 .ci-back { color: var(--ci-muted); }
@@ -137,6 +183,8 @@
   --bs-btn-active-bg: color-mix(in srgb, var(--ci-green) 85%, #000); --bs-btn-active-color: #fff; --bs-btn-active-border-color: color-mix(in srgb, var(--ci-green) 85%, #000);
   --bs-btn-disabled-bg: #7d8a77; --bs-btn-disabled-border-color: #7d8a77; --bs-btn-disabled-color: #fff;
   --bs-btn-focus-shadow-rgb: 31, 46, 26; --bs-btn-border-radius: var(--ci-btn-radius); font-weight: 500;
+  background-image: linear-gradient(180deg, color-mix(in srgb, var(--ci-green) 86%, #fff), var(--ci-green));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 20%);
 }
 .btn-ci-outline {
   --bs-btn-bg: var(--ci-outline-bg); --bs-btn-color: var(--ci-terracotta); --bs-btn-border-color: var(--ci-outline-border);

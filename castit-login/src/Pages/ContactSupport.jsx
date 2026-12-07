@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { elections } from "../data/mockData.js";
+import { useEffect, useState } from "react";
+import { api } from "../api.js";
 import BackLink from "../components/Shared/BackLink.jsx";
 import Note from "../components/Shared/Note.jsx";
 
@@ -9,14 +9,32 @@ export default function ContactSupport() {
   const [topic, setTopic] = useState(TOPICS[0]);
   const [election, setElection] = useState("");
   const [message, setMessage] = useState("");
-  const [file, setFile] = useState(null);
   const [sent, setSent] = useState(false);
+  const [elections, setElections] = useState([]);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
 
-  const send = (e) => {
+  useEffect(() => {
+    api("/voter/elections")
+      .then(setElections)
+      .catch((err) => setError(err.message));
+  }, []);
+
+  const send = async (e) => {
     e.preventDefault();
-    // TODO: send to your support API
-    console.log("Support", { topic, election, message, file: file?.name });
-    setSent(true);
+    setBusy(true);
+    setError("");
+    try {
+      await api("/support/contact", {
+        method: "POST",
+        body: { topic, electionId: election || null, message },
+      });
+      setSent(true);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
@@ -33,6 +51,7 @@ export default function ContactSupport() {
         </div>
       ) : (
         <form className="ci-card p-3 p-md-4 mb-4" onSubmit={send}>
+          {error && <div className="alert alert-danger" role="alert">{error}</div>}
           <div className="mb-3">
             <label htmlFor="topic" className="form-label">Topic</label>
             <select id="topic" className="form-select ci-grey-input" value={topic} onChange={(e) => setTopic(e.target.value)}>
@@ -44,7 +63,7 @@ export default function ContactSupport() {
             <label htmlFor="election" className="form-label">Election (optional)</label>
             <select id="election" className="form-select ci-grey-input" value={election} onChange={(e) => setElection(e.target.value)}>
               <option value="">None</option>
-              {elections.map((e) => <option key={e.id}>{e.name}</option>)}
+              {elections.map((e) => <option key={e.id} value={e.id}>{e.title}</option>)}
             </select>
           </div>
 
@@ -61,14 +80,10 @@ export default function ContactSupport() {
             />
           </div>
 
-          <label htmlFor="shot" className="ci-muted d-inline-flex align-items-center gap-2 mb-3" style={{ cursor: "pointer" }}>
-            <i className="bi bi-paperclip fs-5" />
-            {file ? file.name : "Attach a screenshot (optional)"}
-          </label>
-          <input id="shot" type="file" accept="image/*" className="d-none" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
-
           <div>
-            <button type="submit" className="btn btn-ci btn-lg px-4">Send message</button>
+            <button type="submit" disabled={busy} className="btn btn-ci btn-lg px-4">
+              {busy ? "Sending…" : "Send message"}
+            </button>
           </div>
         </form>
       )}

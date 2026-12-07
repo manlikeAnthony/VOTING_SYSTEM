@@ -1,7 +1,6 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { loginWithGoogle, loginWithPassword, preloadGoogle } from "../../api.js";
-import GoogleIcon from "../for free/GoogleIcon.jsx";
+import { loginWithPassword } from "../../api.js";
 import Signs from "../for free/Signs.jsx";
 import bg from "../../assets/heyho-visual-1AhvVECjjpk-unsplash.png";
 import logo from "../../assets/castit_logo_white_text_transparent.png";
@@ -13,11 +12,6 @@ export default function LoginPage() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const navigate = useNavigate();
-
-  // Load Google's script early so the popup opens instantly when the button is clicked
-  useEffect(() => {
-    preloadGoogle().catch(() => {});
-  }, []);
 
   const run = async (signIn) => {
     setBusy(true);
@@ -34,8 +28,6 @@ export default function LoginPage() {
     e.preventDefault();
     run(() => loginWithPassword(email, password));
   };
-
-  const handleGoogle = () => run(loginWithGoogle);
 
   return (
     <main
@@ -113,22 +105,6 @@ export default function LoginPage() {
                 className="login__btn btn btn-lg rounded-pill shadow align-self-center px-5"
               >
                 {busy ? "PLEASE WAIT…" : "LOGIN"}
-              </button>
-
-              <div className="d-flex align-items-center gap-3 my-4">
-                <hr className="login__rule flex-grow-1 m-0" />
-                <span className="fs-5">OR</span>
-                <hr className="login__rule flex-grow-1 m-0" />
-              </div>
-
-              <button
-                type="button"
-                disabled={busy}
-                className="login__btn btn btn-lg rounded-pill shadow d-flex align-items-center justify-content-center gap-2"
-                onClick={handleGoogle}
-              >
-                <GoogleIcon />
-                SIGN IN WITH GOOGLE
               </button>
 
               <p className="text-center mt-4 mb-0">

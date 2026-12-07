@@ -94,51 +94,15 @@ export async function loginWithPassword(email, password) {
   return startSession(data);
 }
 
-export async function loginWithGoogle() {
-  const accessToken = await googleAccessToken();
+export async function registerVoter({ name, email, matricNumber, password }) {
   clearSession();
-  const data = await api("/auth/google", { method: "POST", body: { accessToken } });
+  const data = await api("/auth/register", {
+    method: "POST",
+    body: { name, email, matricNumber, password },
+  });
   return startSession(data);
 }
 
 export function logout() {
   clearSession();
-}
-
-/* ---------- Google (loads Google's script on demand: nothing to npm install) ---------- */
-let gsiPromise;
-export function preloadGoogle() {
-  if (!gsiPromise) {
-    gsiPromise = new Promise((resolve, reject) => {
-      if (window.google?.accounts?.oauth2) return resolve();
-      const s = document.createElement("script");
-      s.src = "https://accounts.google.com/gsi/client";
-      s.async = true;
-      s.onload = () => resolve();
-      s.onerror = () => {
-        gsiPromise = undefined;
-        reject(new ApiError(0, "GOOGLE_UNAVAILABLE", "Couldn't load Google sign-in. Check your connection."));
-      };
-      document.head.appendChild(s);
-    });
-  }
-  return gsiPromise;
-}
-
-async function googleAccessToken() {
-  const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
-  if (!clientId) {
-    throw new ApiError(0, "GOOGLE_NOT_CONFIGURED", "Google sign-in isn't set up yet (VITE_GOOGLE_CLIENT_ID is missing).");
-  }
-  await preloadGoogle();
-  const cancelled = () => new ApiError(0, "GOOGLE_CANCELLED", "Google sign-in was cancelled.");
-  return new Promise((resolve, reject) => {
-    const client = window.google.accounts.oauth2.initTokenClient({
-      client_id: clientId,
-      scope: "openid email profile",
-      callback: (resp) => (resp.error || !resp.access_token ? reject(cancelled()) : resolve(resp.access_token)),
-      error_callback: () => reject(cancelled()),
-    });
-    client.requestAccessToken({ prompt: "select_account" });
-  });
 }

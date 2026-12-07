@@ -2,12 +2,16 @@
 from datetime import timedelta
 
 from django.core.cache import cache
+from django.core import mail
 from django.db import IntegrityError, transaction
+from django.test import override_settings
 from django.utils import timezone
 from rest_framework.test import APITestCase
+from urllib.parse import parse_qs, urlparse
 
 from .models import (
     Ballot, BallotSelection, Candidate, Election, Participation, Position, Role, User,
+    VoterEligibility,
 )
 
 B = "/api/v1"
@@ -78,6 +82,101 @@ class AuthTests(Base):
             self.assertEqual(r.status_code, 200)
             self.assertEqual(r.json()["data"]["user"]["role"], role)
             self.assertNotIn("password", str(r.json()).lower())
+
+    def test_public_registration_creates_voter_and_returns_session(self):
+        response = self.client.post(f"{B}/auth/register", {
+            "name": "New Student",
+            "email": " NewStudent@Example.edu ",
+            "matricNumber": " M/new ",
+            "password": "NewPassw0rd!",
+        }, format="json")
+        self.assertEqual(response.status_code, 201, response.content)
+        data = response.json()["data"]
+        user = User.objects.get(email="newstudent@example.edu")
+        self.assertEqual(user.role, Role.VOTER)
+        self.assertEqual(user.matric_number, "M/new")
+        self.assertNotEqual(user.password, "NewPassw0rd!")
+        self.assertEqual(data["user"]["role"], "VOTER")
+        self.assertNotIn("password", str(data).lower())
+        self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {data['accessToken']}")
+        self.assertEqual(self.client.get(f"{B}/auth/me").status_code, 200)
+
+    def test_public_registration_rejects_duplicate_identifiers_and_short_password(self):
+        base = {
+            "name": "New Student",
+            "email": "new@example.edu",
+            "matricNumber": "M/new",
+            "password": "NewPassw0rd!",
+        }
+        duplicate_email = self.client.post(
+            f"{B}/auth/register", {**base, "email": self.v1.email}, format="json"
+        )
+        duplicate_matric = self.client.post(
+            f"{B}/auth/register", {**base, "matricNumber": self.v1.matric_number}, format="json"
+        )
+        short_password = self.client.post(
+            f"{B}/auth/register", {**base, "password": "short"}, format="json"
+        )
+        self.assertEqual((duplicate_email.status_code, duplicate_email.json()["error"]["code"]), (409, "EMAIL_EXISTS"))
+        self.assertEqual((duplicate_matric.status_code, duplicate_matric.json()["error"]["code"]), (409, "MATRIC_NUMBER_EXISTS"))
+        self.assertEqual(short_password.status_code, 400)
+        self.assertEqual(User.objects.filter(email="new@example.edu").count(), 0)
+
+    @override_settings(
+        EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
+        FRONTEND_URL="https://castit.example.edu",
+    )
+    def test_password_reset_link_changes_password_and_does_not_disclose_unknown_users(self):
+        response = self.client.post(f"{B}/auth/forgot-password", {
+            "email": self.v1.email,
+        }, format="json")
+        unknown = self.client.post(f"{B}/auth/forgot-password", {
+            "email": "unknown@example.edu",
+        }, format="json")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), unknown.json())
+        self.assertEqual(len(mail.outbox), 1)
+
+        reset_url = mail.outbox[0].body.splitlines()[-1]
+        params = parse_qs(urlparse(reset_url).query)
+        reset = self.client.post(f"{B}/auth/reset-password", {
+            "uid": params["uid"][0],
+            "token": params["token"][0],
+            "newPassword": "NewPassw0rd!",
+        }, format="json")
+        self.assertEqual(reset.status_code, 200, reset.content)
+        old_login = self.client.post(f"{B}/auth/login", {
+            "email": self.v1.email, "password": PW,
+        }, format="json")
+        new_login = self.client.post(f"{B}/auth/login", {
+            "email": self.v1.email, "password": "NewPassw0rd!",
+        }, format="json")
+        self.assertEqual(old_login.status_code, 401)
+        self.assertEqual(new_login.status_code, 200)
+
+    @override_settings(
+        EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
+        SUPPORT_EMAIL="support@example.edu",
+    )
+    def test_voter_support_message_is_emailed(self):
+        self.as_user(self.v1)
+        response = self.client.post(f"{B}/support/contact", {
+            "topic": "Voting problem",
+            "message": "I cannot open the ballot.",
+        }, format="json")
+        self.assertEqual(response.status_code, 200, response.content)
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertIn(self.v1.email, mail.outbox[0].body)
+        self.assertIn("I cannot open the ballot.", mail.outbox[0].body)
+
+    @override_settings(SUPPORT_EMAIL="")
+    def test_voter_support_requires_mail_configuration(self):
+        self.as_user(self.v1)
+        response = self.client.post(f"{B}/support/contact", {
+            "topic": "Voting problem",
+            "message": "I cannot open the ballot.",
+        }, format="json")
+        self.assertEqual((response.status_code, response.json()["error"]["code"]), (503, "SUPPORT_UNAVAILABLE"))
 
     def test_wrong_credentials_generic(self):
         a = self.client.post(f"{B}/auth/login", {"email": self.v1.email, "password": "bad"}, format="json")
@@ -171,6 +270,44 @@ class RoleAndVoterMgmtTests(Base):
 
 
 class ElectionSetupTests(Base):
+    def test_create_election_with_positions_and_eligible_voters(self):
+        self.as_user(self.admin)
+        now = timezone.now()
+        response = self.client.post(f"{B}/elections", {
+            "title": "Student election",
+            "startAt": (now - timedelta(hours=1)).isoformat(),
+            "endAt": (now + timedelta(hours=1)).isoformat(),
+            "positions": ["President", "Treasurer"],
+            "eligibleVoterIds": [str(self.v1.id), str(self.v2.id)],
+        }, format="json")
+        self.assertEqual(response.status_code, 201, response.content)
+        election_id = response.json()["data"]["id"]
+        self.assertEqual(
+            [p["name"] for p in response.json()["data"]["positions"]],
+            ["President", "Treasurer"],
+        )
+        self.assertEqual(
+            VoterEligibility.objects.filter(election_id=election_id).count(), 2
+        )
+
+    def test_create_election_can_include_all_active_voters(self):
+        self.v2.is_active = False
+        self.v2.save(update_fields=["is_active"])
+        self.as_user(self.admin)
+        now = timezone.now()
+        response = self.client.post(f"{B}/elections", {
+            "title": "Open registration election",
+            "startAt": (now - timedelta(hours=1)).isoformat(),
+            "endAt": (now + timedelta(hours=1)).isoformat(),
+            "allActiveVoters": True,
+        }, format="json")
+        self.assertEqual(response.status_code, 201, response.content)
+        election_id = response.json()["data"]["id"]
+        self.assertEqual(
+            set(VoterEligibility.objects.filter(election_id=election_id).values_list("voter_id", flat=True)),
+            {self.v1.id, self.v3.id},
+        )
+
     def test_create_and_invalid_dates(self):
         self.as_user(self.admin)
         ok = self.client.post(f"{B}/elections", {

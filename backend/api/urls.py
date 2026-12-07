@@ -1,12 +1,16 @@
 from django.urls import path
 
-from .views import auth, elections, results, setup, voters, voting
+from .views import auth, elections, results, setup, support, voters, voting
 
 urlpatterns = [
     # auth
     path("auth/login", auth.LoginView.as_view()),
+    path("auth/register", auth.VoterRegistrationView.as_view()),
+    path("auth/forgot-password", auth.ForgotPasswordView.as_view()),
+    path("auth/reset-password", auth.ResetPasswordView.as_view()),
     path("auth/me", auth.MeView.as_view()),
     path("auth/logout", auth.LogoutView.as_view()),
+    path("support/contact", support.ContactSupportView.as_view()),
     # voter management (admin)
     path("admin/voters", voters.VoterListCreateView.as_view()),
     path("admin/voters/<uuid:voter_id>", voters.VoterDetailView.as_view()),

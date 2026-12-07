@@ -3,10 +3,13 @@ from django.db.models import Count
 from rest_framework.views import APIView
 
 from ..errors import APIError
-from ..models import Election, ElectionStatus, Participation, Role, User
+from ..models import (
+    Election, ElectionStatus, Participation, Position, Role, User, VoterEligibility,
+)
 from ..permissions import IsAdmin
 from ..serializers import (
-    ElectionInputSerializer, present_candidate, present_election, present_position,
+    ElectionCreateSerializer, ElectionInputSerializer, present_candidate, present_election,
+    present_position,
 )
 from ..services import elections as svc
 from ..services.results import election_stats
@@ -39,14 +42,41 @@ class ElectionListCreateView(APIView):
         ])
 
     def post(self, request):
-        s = ElectionInputSerializer(data=request.data)
+        s = ElectionCreateSerializer(data=request.data)
         s.is_valid(raise_exception=True)
         d = s.validated_data
-        e = Election.objects.create(
-            title=d["title"].strip(), description=d.get("description", ""),
-            start_at=d["startAt"], end_at=d["endAt"], created_by=request.user,
-        )
-        return created(present_election(e))
+        voter_ids = d.get("eligibleVoterIds", [])
+        all_active_voters = d["allActiveVoters"]
+        if all_active_voters and voter_ids:
+            raise APIError(400, "VALIDATION_ERROR", "Choose all active voters or an explicit voter list, not both.")
+        if len(set(voter_ids)) != len(voter_ids):
+            raise APIError(400, "VALIDATION_ERROR", "eligibleVoterIds must not contain duplicates.")
+        with transaction.atomic():
+            e = Election.objects.create(
+                title=d["title"].strip(), description=d.get("description", ""),
+                start_at=d["startAt"], end_at=d["endAt"], created_by=request.user,
+            )
+            positions = [
+                Position(election=e, name=name.strip(), display_order=index)
+                for index, name in enumerate(d.get("positions", []))
+            ]
+            Position.objects.bulk_create(positions)
+            if all_active_voters:
+                voters = User.objects.filter(role=Role.VOTER, is_active=True)
+            elif voter_ids:
+                voters = list(User.objects.filter(pk__in=voter_ids, role=Role.VOTER, is_active=True))
+                if len(voters) != len(voter_ids):
+                    raise APIError(422, "INVALID_VOTER", "All eligible voters must be active voter accounts.")
+            else:
+                voters = []
+            if voters:
+                VoterEligibility.objects.bulk_create([
+                    VoterEligibility(election=e, voter=voter, granted_by=request.user)
+                    for voter in voters
+                ])
+        return created(present_election(
+            e, positions=[present_position(position) for position in positions]
+        ))
 
 
 class ElectionDetailView(APIView):

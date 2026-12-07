@@ -1,4 +1,90 @@
 /* Bootstrap handles resets and layout. Only global tweaks live here. */
 :root {
-  --bs-body-font-family: "Oxanium", sans-serif;
+  --bs-body-font-family: "Figtree", "Karla", system-ui, sans-serif;
+  --ci-page: #f3ead9;
+  --ci-forest: #1f2d1c;
+  --ci-terracotta: #8b4a32;
+}
+
+html { background: var(--ci-page); }
+body { min-width: 320px; background: var(--ci-page); color: var(--ci-forest); }
+button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 3px solid #b9c48f; outline-offset: 3px; }
+::selection { color: #fff; background: #34503a; }
+
+html { scroll-behavior: smooth; }
+.ci-app { min-height: 100dvh; }
+.ci-main > * { animation: page-arrive 420ms cubic-bezier(.2,.75,.25,1) both; }
+.ci-main > *:nth-child(2) { animation-delay: 45ms; }
+.ci-main > *:nth-child(3) { animation-delay: 90ms; }
+.ci-main > *:nth-child(4) { animation-delay: 135ms; }
+.ci-card, .ci-stat, .ci-choice, .ci-app .btn, .ci-nav-link, .ci-tag,
+.ci-app .form-control, .ci-app .form-select, .ci-badge {
+  transition: transform 200ms cubic-bezier(.2,.75,.25,1), box-shadow 200ms ease,
+    background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+}
+.ci-card { box-shadow: 0 2px 8px rgb(31 45 28 / 2%); }
+.ci-card:hover { box-shadow: 0 12px 30px rgb(31 45 28 / 7%); }
+.ci-card .ci-rows > *, .ci-card .table tbody tr { animation: row-arrive 360ms both; }
+.ci-card .ci-rows > *:nth-child(2), .ci-card .table tbody tr:nth-child(2) { animation-delay: 45ms; }
+.ci-card .ci-rows > *:nth-child(3), .ci-card .table tbody tr:nth-child(3) { animation-delay: 90ms; }
+.ci-card .ci-rows > *:nth-child(4), .ci-card .table tbody tr:nth-child(4) { animation-delay: 135ms; }
+.ci-card .ci-rows > *:nth-child(5), .ci-card .table tbody tr:nth-child(5) { animation-delay: 180ms; }
+.ci-app .btn:hover:not(:disabled) { transform: translateY(-1px); }
+.ci-app .btn:active:not(:disabled) { transform: translateY(1px) scale(.985); }
+.ci-nav-link { transition: transform 180ms cubic-bezier(.2,.75,.25,1), background-color 180ms ease, color 180ms ease; }
+.ci-nav-link:hover { transform: translateX(4px); }
+.ci-nav-link i { transition: transform 220ms cubic-bezier(.2,.75,.25,1), color 180ms ease; }
+.ci-nav-link:hover i { transform: scale(1.12); }
+.ci-sidebar > nav .ci-nav-link:nth-child(2) { animation-delay: 40ms; }
+.ci-sidebar > nav .ci-nav-link:nth-child(3) { animation-delay: 80ms; }
+.ci-sidebar > nav .ci-nav-link:nth-child(4) { animation-delay: 120ms; }
+.ci-sidebar > nav .ci-nav-link:nth-child(5) { animation-delay: 160ms; }
+.ci-app .form-control:hover, .ci-app .form-select:hover { border-color: color-mix(in srgb, var(--ci-green) 45%, var(--ci-border)); }
+.ci-app .form-control:focus, .ci-app .form-select:focus { transform: translateY(-1px); }
+.ci-chip { transition: transform 180ms ease, background-color 180ms ease, color 180ms ease !important; }
+.ci-chip:hover { transform: translateY(-2px); }
+.ci-badge { animation: badge-pop 360ms cubic-bezier(.2,.8,.25,1.15) both; }
+.ci-choice:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgb(31 45 28 / 8%); }
+.ci-choice--on { box-shadow: 0 0 0 4px rgb(47 74 40 / 9%); animation: choice-select 260ms cubic-bezier(.2,.8,.25,1); }
+.ci-choice .ci-radio { transition: transform 220ms cubic-bezier(.2,.8,.25,1), background-color 180ms ease; }
+.ci-choice--on .ci-radio { transform: scale(1.08); }
+.ci-progress .progress-bar { transform-origin: left center; animation: bar-fill 900ms cubic-bezier(.2,.75,.25,1) both; }
+.ci-avatar, .ci-avatar-sm, .ci-avatar-lg { transition: transform 260ms cubic-bezier(.2,.8,.25,1), box-shadow 220ms ease; }
+.ci-avatar:hover, .ci-avatar-sm:hover, .ci-avatar-lg:hover { transform: translateY(-3px) rotate(-3deg); box-shadow: 0 10px 24px rgb(31 45 28 / 14%); }
+.ci-logo, .ci-brand-mark { animation: brand-arrive 560ms cubic-bezier(.2,.75,.25,1) both; }
+.login__panel, .register__panel { animation: page-arrive 560ms cubic-bezier(.2,.75,.25,1) both; }
+.login__card, .register__card { animation: card-arrive 700ms 80ms cubic-bezier(.2,.75,.25,1) both; }
+.login__logo, .login__logo-sm, .register__art { animation: brand-arrive 700ms 80ms cubic-bezier(.2,.75,.25,1) both; }
+.login__input, .register__input { transition: box-shadow 200ms ease, transform 200ms ease, background-color 180ms ease !important; }
+.login__input:focus, .register__input:focus { transform: translateY(-1px); box-shadow: 0 0 0 4px rgb(185 196 143 / 24%) !important; }
+.login__btn, .register__btn { transition: transform 200ms ease, box-shadow 200ms ease, filter 180ms ease !important; }
+.login__btn:hover:not(:disabled), .register__btn:hover:not(:disabled) { transform: translateY(-3px); box-shadow: 0 14px 28px rgb(31 45 28 / 18%) !important; filter: brightness(1.04); }
+.ci-app .alert { animation: page-arrive 300ms ease both; }
+.ci-back, .ci-link, .ci-gold-link { transition: color 180ms ease, transform 180ms ease; }
+.ci-back:hover, .ci-link:hover, .ci-gold-link:hover { transform: translateX(2px); }
+.ci-tag:hover { transform: translateY(-2px); box-shadow: 0 6px 14px rgb(31 45 28 / 8%); }
+.ci-icon-circle { animation: icon-arrive 650ms cubic-bezier(.2,.75,.25,1) both; }
+.ci-icon-circle i { animation: icon-wiggle 1.8s 650ms ease-in-out infinite; }
+@keyframes page-arrive {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes row-arrive { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes badge-pop { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: scale(1); } }
+@keyframes choice-select { 50% { transform: scale(1.012); } }
+@keyframes bar-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes brand-arrive { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes card-arrive { from { opacity: 0; transform: translateY(14px) scale(.99); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes icon-arrive { from { opacity: 0; transform: scale(.75) rotate(-8deg); } to { opacity: 1; transform: scale(1) rotate(0); } }
+@keyframes icon-wiggle { 0%, 86%, 100% { transform: rotate(0); } 90% { transform: rotate(-8deg); } 94% { transform: rotate(8deg); } }
+
+@media (max-width: 767.98px) {
+  .ci-sidebar { position: sticky; top: 0; z-index: 5; }
+  .ci-sidebar .ci-admin-label, .ci-sidebar .ci-logout { display: none !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }

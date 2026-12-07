@@ -6,7 +6,7 @@ export default function VoteSuccess({ election, code }) {
       <i className="bi bi-patch-check" style={{ fontSize: "5.5rem", color: "#3f9a3a", lineHeight: 1 }} />
 
       <h1 className="h2 fw-semibold mt-2">Your vote has been recorded</h1>
-      <p className="ci-muted">Thank you for taking part in the {election.shortTitle}.</p>
+      <p className="ci-muted">Thank you for taking part in {election.title}.</p>
 
       <div className="ci-card py-4 px-3 my-4 mx-auto" style={{ maxWidth: 380, borderRadius: "1.5rem" }}>
         <div className="ci-muted">Confirmation code</div>

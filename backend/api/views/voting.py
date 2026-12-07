@@ -1,4 +1,4 @@
-from django.db.models import Exists, OuterRef
+from django.db.models import Count, Exists, OuterRef
 from rest_framework.views import APIView
 
 from ..models import Election, ElectionStatus, Participation
@@ -17,12 +17,18 @@ class VoterElectionListView(APIView):
             Election.objects.filter(eligibilities__voter=request.user)
             .exclude(status=ElectionStatus.DRAFT)
             .annotate(voted=Exists(Participation.objects.filter(election=OuterRef("pk"), voter=request.user)))
+            .annotate(
+                eligible_count=Count("eligibilities", distinct=True),
+                participation_count=Count("participations", distinct=True),
+            )
             .order_by("-start_at")
         )
         return ok([
             present_election(
                 e, hasVoted=e.voted, canVote=svc._in_window(e) and not e.voted,
                 resultsAvailable=e.status == ElectionStatus.COMPLETED and e.results_released,
+                turnoutPercent=round(100.0 * e.participation_count / e.eligible_count, 2)
+                if e.eligible_count else 0.0,
             )
             for e in qs
         ])

@@ -11,6 +11,7 @@ export default function ElectionsTable({ rows }) {
               <th>Status</th>
               <th>Turnout</th>
               <th>Ends</th>
+              <th>Actions</th>
             </tr>
           </thead>
           <tbody>
@@ -20,6 +21,7 @@ export default function ElectionsTable({ rows }) {
                 <td><StatusBadge status={e.status} /></td>
                 <td>{e.turnout}</td>
                 <td>{e.ends}</td>
+                <td>{e.action ?? "—"}</td>
               </tr>
             ))}
           </tbody>

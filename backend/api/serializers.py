@@ -11,6 +11,29 @@ class LoginSerializer(serializers.Serializer):
     password = serializers.CharField(max_length=128, trim_whitespace=False)
 
 
+class VoterRegistrationSerializer(serializers.Serializer):
+    name = serializers.CharField(max_length=150)
+    email = serializers.EmailField(max_length=255)
+    matricNumber = serializers.CharField(max_length=50)
+    password = serializers.CharField(min_length=8, max_length=128, trim_whitespace=False)
+
+
+class ForgotPasswordSerializer(serializers.Serializer):
+    email = serializers.EmailField(max_length=255)
+
+
+class ResetPasswordSerializer(serializers.Serializer):
+    uid = serializers.CharField(max_length=64)
+    token = serializers.CharField(max_length=256)
+    newPassword = serializers.CharField(min_length=8, max_length=128, trim_whitespace=False)
+
+
+class SupportMessageSerializer(serializers.Serializer):
+    topic = serializers.CharField(max_length=80)
+    electionId = serializers.UUIDField(required=False, allow_null=True)
+    message = serializers.CharField(max_length=5000, trim_whitespace=False)
+
+
 class VoterCreateSerializer(serializers.Serializer):
     name = serializers.CharField(max_length=150)
     email = serializers.EmailField(max_length=255)
@@ -38,6 +61,16 @@ class ElectionInputSerializer(serializers.Serializer):
         if attrs["startAt"] >= attrs["endAt"]:
             raise APIError(400, "INVALID_DATE_RANGE", "startAt must be earlier than endAt.")
         return attrs
+
+
+class ElectionCreateSerializer(ElectionInputSerializer):
+    positions = serializers.ListField(
+        child=serializers.CharField(max_length=150), required=False, allow_empty=True
+    )
+    eligibleVoterIds = serializers.ListField(
+        child=serializers.UUIDField(), required=False, allow_empty=True
+    )
+    allActiveVoters = serializers.BooleanField(required=False, default=False)
 
 
 class PositionInputSerializer(serializers.Serializer):
@@ -73,7 +106,11 @@ def present_user(u):
 
 
 def present_me(u):
-    return {**present_user(u), "isActive": u.is_active}
+    return {
+        **present_user(u),
+        "matricNumber": u.matric_number,
+        "isActive": u.is_active,
+    }
 
 
 def present_voter(u):

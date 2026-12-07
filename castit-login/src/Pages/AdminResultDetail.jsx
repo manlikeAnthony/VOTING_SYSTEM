@@ -1,50 +1,49 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { resultDetails, resultsRows } from "../data/mockData.js";
+import { api } from "../api.js";
 import BackLink from "../components/Shared/BackLink.jsx";
 import StatusBadge from "../components/Shared/StatusBadge.jsx";
 import PositionResults from "../components/Shared/PositionResults.jsx";
 
-// Admin view of one election's results (review, export, publish)
 export default function AdminResultDetail() {
-  const { slug } = useParams();
-  const d = resultDetails[slug];
-  const row = resultsRows.find((r) => r.slug === slug);
+  const { slug: electionId } = useParams();
+  const [results, setResults] = useState(null);
   const [active, setActive] = useState(0);
+  const [error, setError] = useState("");
 
-  if (!d) {
-    return (
-      <>
-        <BackLink>Back to results</BackLink>
-        <h1 className="h2 fw-semibold">Results not found</h1>
-      </>
-    );
+  useEffect(() => {
+    api(`/elections/${electionId}/results`)
+      .then(setResults)
+      .catch((err) => setError(err.message));
+  }, [electionId]);
+
+  if (error) {
+    return <>
+      <BackLink>Back to results</BackLink>
+      <div className="alert alert-danger" role="alert">{error}</div>
+    </>;
   }
+  if (!results) return <p className="ci-muted" role="status">Loading results…</p>;
 
-  const published = row?.state === "published";
-
+  const turnout = `${results.turnoutPercent}%`;
   return (
     <>
       <div className="d-flex flex-wrap align-items-start justify-content-between gap-3 mb-3">
         <div>
-          <StatusBadge status={published ? "published" : "closed"}>
-            {published ? "Published" : "Closed"}
-          </StatusBadge>
-          <h1 className="h2 fw-semibold mt-2 mb-1">{d.heading}</h1>
-          <div className="ci-muted">{d.ended}</div>
+          <StatusBadge status="closed">Closed</StatusBadge>
+          <h1 className="h2 fw-semibold mt-2 mb-1">{results.title}</h1>
+          <div className="ci-muted">{results.status}</div>
         </div>
         <div className="d-flex flex-wrap gap-2">
           <Link to="publish" className="btn btn-ci-outline btn-lg px-4">Export</Link>
-          {!published && <Link to="publish" className="btn btn-ci btn-lg px-4">Publish results</Link>}
         </div>
       </div>
 
-      <div className="row row-cols-2 row-cols-lg-4 g-3 mb-3">
+      <div className="row row-cols-2 row-cols-lg-3 g-3 mb-3">
         {[
-          ["Total Votes", d.totalVotes],
-          ["Turnout", d.turnout],
-          ["Abstained", d.abstained],
-          ["Positions", d.positions.length],
+          ["Total votes", results.totalBallots],
+          ["Turnout", turnout],
+          ["Positions", results.positions.length],
         ].map(([label, value]) => (
           <div className="col" key={label}>
             <div className="ci-card p-3 h-100">
@@ -55,20 +54,23 @@ export default function AdminResultDetail() {
         ))}
       </div>
 
-      <div className="d-flex flex-wrap gap-2 mb-3">
-        {d.positions.map((p, i) => (
-          <button
-            key={p.name}
-            type="button"
-            className={`btn ci-chip ${active === i ? "active" : ""}`}
-            onClick={() => setActive(i)}
-          >
-            {p.name}
-          </button>
-        ))}
-      </div>
-
-      <PositionResults position={d.positions[active]} />
+      {results.positions.length > 0 && (
+        <>
+          <div className="d-flex flex-wrap gap-2 mb-3">
+            {results.positions.map((position, index) => (
+              <button
+                key={position.positionId}
+                type="button"
+                className={`btn ci-chip ${active === index ? "active" : ""}`}
+                onClick={() => setActive(index)}
+              >
+                {position.name}
+              </button>
+            ))}
+          </div>
+          <PositionResults position={results.positions[active]} />
+        </>
+      )}
     </>
   );
 }

@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { resultsRows } from "../../data/mockData.js";
+import { api } from "../../api.js";
 import PageHeader from "../../components/Shared/PageHeader.jsx";
 import StatusBadge from "../../components/Shared/StatusBadge.jsx";
 
@@ -13,7 +13,32 @@ const FILTERS = [
 
 export default function Results({ role = "admin" }) {
   const [filter, setFilter] = useState("all");
-  const rows = resultsRows.filter((r) => filter === "all" || r.state === filter);
+  const [rows, setRows] = useState([]);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    api(role === "admin" ? "/elections" : "/voter/elections")
+      .then((elections) => setRows(elections.map((election) => {
+        const state = election.status === "COMPLETED"
+          ? (role === "admin" ? election.resultsReleased : election.resultsAvailable) ? "published" : "closed"
+          : "live";
+        const turnout = election.turnoutPercent !== undefined
+          ? `${election.turnoutPercent}%`
+          : election.eligibleCount
+          ? `${Math.round((election.participationCount / election.eligibleCount) * 100)}%`
+          : "—";
+        return {
+          slug: election.id,
+          name: election.title,
+          status: election.status === "COMPLETED" ? "Closed" : election.status[0] + election.status.slice(1).toLowerCase(),
+          turnout,
+          state,
+        };
+      })))
+      .catch((err) => setError(err.message));
+  }, [role]);
+
+  const visibleRows = rows.filter((row) => filter === "all" || row.state === filter);
 
   const action = (r) => {
     if (r.state === "live") {
@@ -38,6 +63,7 @@ export default function Results({ role = "admin" }) {
     <>
       <PageHeader title="Results" subtitle="Results stay hidden until an election closes." />
 
+      {error && <div className="alert alert-danger" role="alert">{error}</div>}
       <div className="d-flex flex-wrap gap-2 mb-3">
         {FILTERS.map((f) => (
           <button
@@ -63,7 +89,7 @@ export default function Results({ role = "admin" }) {
               </tr>
             </thead>
             <tbody>
-              {rows.map((r) => (
+              {visibleRows.map((r) => (
                 <tr key={r.slug}>
                   <td className="fw-semibold ci-leaf">{r.name}</td>
                   <td><StatusBadge status={r.status} /></td>
@@ -71,6 +97,9 @@ export default function Results({ role = "admin" }) {
                   <td>{action(r)}</td>
                 </tr>
               ))}
+              {visibleRows.length === 0 && (
+                <tr><td colSpan={4} className="text-center ci-muted py-4">No elections in this results category.</td></tr>
+              )}
             </tbody>
           </table>
         </div>

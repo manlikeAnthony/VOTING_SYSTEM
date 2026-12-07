@@ -1,96 +1,151 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { votingElection } from "../data/mockData.js";
-import { initials, makeCode } from "../data/helpers.js";
+import { useCallback, useEffect, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import { api } from "../api.js";
+import { initials } from "../data/helpers.js";
 import ReviewVote from "./ReviewVote.jsx";
 import VoteSuccess from "./VoteSuccess.jsx";
 
 const AVATARS = ["#6fa35f", "#a8ad5f", "#a8ad5f"];
 
-// Runs the whole voting flow: ballot (one position at a time) -> review -> success
 export default function Ballot() {
+  const { id } = useParams();
   const navigate = useNavigate();
-  const election = votingElection;
-  const total = election.positions.length;
-
+  const [ballot, setBallot] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const [step, setStep] = useState("ballot");
   const [idx, setIdx] = useState(0);
-  const [choices, setChoices] = useState({}); // { positionName: candidateId }
-  const [code, setCode] = useState("");
+  const [choices, setChoices] = useState({});
+  const [busy, setBusy] = useState(false);
+  const [receipt, setReceipt] = useState(null);
 
-  const position = election.positions[idx];
-  const selected = choices[position.name];
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError("");
+    try {
+      setBallot(await api(`/voter/elections/${id}/ballot`));
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  }, [id]);
 
-  const next = () => (idx < total - 1 ? setIdx(idx + 1) : setStep("review"));
-  const back = () => (idx > 0 ? setIdx(idx - 1) : navigate("..", { relative: "path" }));
+  useEffect(() => {
+    load();
+  }, [load]);
 
-  const change = (i) => {
-    setIdx(i);
-    setStep("ballot");
-  };
-
-  const submit = () => {
-    // TODO: send `choices` to your API; use the code it returns
-    setCode(makeCode());
-    setStep("success");
-  };
-
-  if (step === "review") {
+  if (loading) return <p className="ci-muted" role="status">Loading ballot…</p>;
+  if (error) {
     return (
-      <ReviewVote
-        election={election}
-        choices={choices}
-        onChange={change}
-        onBack={() => change(total - 1)}
-        onSubmit={submit}
-      />
+      <div className="alert alert-danger" role="alert">
+        {error}
+        <button type="button" className="btn btn-sm btn-outline-danger ms-3" onClick={load}>Try again</button>
+      </div>
     );
   }
 
-  if (step === "success") return <VoteSuccess election={election} code={code} />;
+  const election = ballot.election;
+  const positions = ballot.positions;
+  const position = positions[idx];
+
+  if (!ballot.canVote) {
+    return (
+      <div className="alert alert-info" role="status">
+        Voting is not open for this election yet.
+        <button type="button" className="btn btn-link" onClick={() => navigate("..", { relative: "path" })}>
+          Back to election
+        </button>
+      </div>
+    );
+  }
+
+  const change = (index) => {
+    setIdx(index);
+    setStep("ballot");
+  };
+  const back = () => (idx > 0 ? setIdx(idx - 1) : navigate("..", { relative: "path" }));
+
+  const submit = async () => {
+    setBusy(true);
+    setError("");
+    try {
+      const selections = positions.map((p) => ({
+        positionId: p.id,
+        candidateId: choices[p.id],
+      }));
+      setReceipt(await api(`/elections/${id}/ballots`, { method: "POST", body: { selections } }));
+      setStep("success");
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (step === "success") {
+    return <VoteSuccess election={election} code={receipt.receiptId} />;
+  }
+
+  if (step === "review") {
+    return (
+      <>
+        {error && <div className="alert alert-danger" role="alert">{error}</div>}
+        <ReviewVote
+          election={{ ...election, positions }}
+          choices={choices}
+          onChange={change}
+          onBack={() => change(positions.length - 1)}
+          onSubmit={submit}
+          busy={busy}
+        />
+      </>
+    );
+  }
 
   return (
     <>
+      {error && <div className="alert alert-danger" role="alert">{error}</div>}
       <div className="d-flex justify-content-between ci-leaf fw-semibold mb-2">
-        <span>{election.shortTitle}</span>
-        <span>Position {idx + 1} of {total}</span>
+        <span>{election.title}</span>
+        <span>Position {idx + 1} of {positions.length}</span>
       </div>
       <div
         className="progress ci-progress ci-bar--win mb-4"
         role="progressbar"
         aria-valuenow={idx + 1}
         aria-valuemin="1"
-        aria-valuemax={total}
+        aria-valuemax={positions.length}
       >
-        <div className="progress-bar" style={{ width: `${((idx + 1) / total) * 100}%` }} />
+        <div className="progress-bar" style={{ width: `${((idx + 1) / positions.length) * 100}%` }} />
       </div>
 
       <h1 className="h2 fw-semibold mb-0">{position.name}</h1>
       <p className="ci-muted mb-4">Select one candidate.</p>
 
       <div className="d-flex flex-column gap-3 mb-4" role="radiogroup" aria-label={position.name}>
-        {position.candidates.map((c, i) => {
-          const on = selected === c.id;
+        {position.candidates.map((candidate, i) => {
+          const selected = choices[position.id] === candidate.id;
           return (
             <button
-              key={c.id}
+              key={candidate.id}
               type="button"
               role="radio"
-              aria-checked={on}
-              className={`ci-choice d-flex align-items-center gap-3 p-3 ${on ? "ci-choice--on" : ""}`}
-              onClick={() => setChoices({ ...choices, [position.name]: c.id })}
+              aria-checked={selected}
+              className={`ci-choice d-flex align-items-center gap-3 p-3 ${selected ? "ci-choice--on" : ""}`}
+              onClick={() => setChoices({ ...choices, [position.id]: candidate.id })}
             >
               <span
                 className="ci-avatar-lg rounded-circle d-flex align-items-center justify-content-center"
                 style={{ background: AVATARS[i % AVATARS.length] }}
               >
-                {initials(c.name)}
+                {initials(candidate.name)}
               </span>
-              <span className="flex-grow-1">
-                <span className="d-block fw-semibold fs-5">{c.name}</span>
-                <span className="d-block ci-muted">{c.dept} • {c.level}</span>
+              <span className="flex-grow-1 text-start">
+                <span className="d-block fw-semibold fs-5">{candidate.name}</span>
+                <span className="d-block ci-muted">{candidate.bio}</span>
               </span>
-              <span className={`ci-radio ${on ? "ci-radio--on" : ""}`} />
+              <span className={`ci-radio ${selected ? "ci-radio--on" : ""}`} />
             </button>
           );
         })}
@@ -98,8 +153,13 @@ export default function Ballot() {
 
       <div className="d-flex justify-content-between">
         <button type="button" className="btn btn-ci-outline btn-lg px-4" onClick={back}>Back</button>
-        <button type="button" className="btn btn-ci btn-lg px-4" disabled={!selected} onClick={next}>
-          {idx < total - 1 ? "Next position" : "Review"}
+        <button
+          type="button"
+          className="btn btn-ci btn-lg px-4"
+          disabled={!choices[position.id]}
+          onClick={() => (idx < positions.length - 1 ? setIdx(idx + 1) : setStep("review"))}
+        >
+          {idx < positions.length - 1 ? "Next position" : "Review"}
         </button>
       </div>
     </>

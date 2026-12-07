@@ -1,4 +1,5 @@
 import os
+import sys
 from pathlib import Path
 
 import dj_database_url
@@ -55,9 +56,16 @@ APPEND_SLASH = False
 
 AUTH_USER_MODEL = "api.User"
 
+DATABASE_URL = os.environ.get("DATABASE_URL")
+if not DEBUG and "test" not in sys.argv:
+    if not DATABASE_URL:
+        raise RuntimeError("DATABASE_URL must be set to a PostgreSQL connection string when DEBUG is false.")
+    if not DATABASE_URL.startswith(("postgres://", "postgresql://")):
+        raise RuntimeError("Production DATABASE_URL must use PostgreSQL.")
+
 DATABASES = {
     "default": dj_database_url.config(
-        default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}", conn_max_age=60
+        default=DATABASE_URL or f"sqlite:///{BASE_DIR / 'db.sqlite3'}", conn_max_age=60
     )
 }
 
@@ -78,9 +86,28 @@ REST_FRAMEWORK = {
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
     "DEFAULT_PARSER_CLASSES": ["rest_framework.parsers.JSONParser"],
     "EXCEPTION_HANDLER": "api.errors.exception_handler",
-    "DEFAULT_THROTTLE_RATES": {"login": os.environ.get("LOGIN_RATE", "10/min")},
+    "DEFAULT_THROTTLE_RATES": {
+        "login": os.environ.get("LOGIN_RATE", "10/min"),
+        "registration": os.environ.get("REGISTRATION_RATE", "5/hour"),
+        "password_reset": os.environ.get("PASSWORD_RESET_RATE", "5/hour"),
+        "support": os.environ.get("SUPPORT_RATE", "5/hour"),
+    },
     "UNAUTHENTICATED_USER": "django.contrib.auth.models.AnonymousUser",
 }
+
+FRONTEND_URL = os.environ.get("FRONTEND_URL", "http://localhost:5173")
+DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "no-reply@castit.local")
+SUPPORT_EMAIL = os.environ.get("SUPPORT_EMAIL", "")
+PASSWORD_RESET_TIMEOUT = 3600
+if DEBUG:
+    EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+else:
+    EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+    EMAIL_HOST = os.environ.get("EMAIL_HOST", "")
+    EMAIL_PORT = int(os.environ.get("EMAIL_PORT", "587"))
+    EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")
+    EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
+    EMAIL_USE_TLS = env_bool("EMAIL_USE_TLS", True)
 
 # CORS allowlist (11.2)
 CORS_ALLOWED_ORIGINS = env_list("CORS_ALLOWED_ORIGINS", "http://localhost:5173,http://localhost:3000")

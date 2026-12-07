@@ -1,20 +1,34 @@
-import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { api } from "../api.js";
 import BackLink from "../components/Shared/BackLink.jsx";
 
-const VOTER_GROUPS = ["All registered students", "Active voters only", "Selected voter list"];
+const toLocalInput = (date) => {
+  const local = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+  return local.toISOString().slice(0, 16);
+};
 
 export default function CreateElection() {
   const navigate = useNavigate();
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
-  const [start, setStart] = useState("2026-11-23T08:00");
-  const [end, setEnd] = useState("2026-11-25T18:00");
+  const [start, setStart] = useState(() => toLocalInput(new Date(Date.now() + 24 * 60 * 60 * 1000)));
+  const [end, setEnd] = useState(() => toLocalInput(new Date(Date.now() + 48 * 60 * 60 * 1000)));
   const [positions, setPositions] = useState(["President", "General secretary", "Treasurer"]);
   const [adding, setAdding] = useState(false);
   const [newPosition, setNewPosition] = useState("");
-  const [whoCanVote, setWhoCanVote] = useState(VOTER_GROUPS[0]);
-  const [showResults, setShowResults] = useState(true);
+  const [voters, setVoters] = useState(null);
+  const [voterError, setVoterError] = useState("");
+  const [eligibleMode, setEligibleMode] = useState("all");
+  const [selectedVoterIds, setSelectedVoterIds] = useState([]);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    api("/admin/voters")
+      .then(setVoters)
+      .catch((err) => setVoterError(err.message));
+  }, []);
 
   const addPosition = () => {
     const name = newPosition.trim();
@@ -23,10 +37,30 @@ export default function CreateElection() {
     setAdding(false);
   };
 
-  const submit = (status) => {
-    // TODO: send to your API
-    console.log(status, { title, description, start, end, positions, whoCanVote, showResults });
-    navigate("..", { relative: "path" });
+  const activeVoters = (voters ?? []).filter((voter) => voter.isActive);
+
+  const submit = async (e) => {
+    e.preventDefault();
+    setBusy(true);
+    setError("");
+    try {
+      await api("/elections", {
+        method: "POST",
+        body: {
+          title,
+          description,
+          startAt: new Date(start).toISOString(),
+          endAt: new Date(end).toISOString(),
+          positions,
+          allActiveVoters: eligibleMode === "all",
+          eligibleVoterIds: eligibleMode === "selected" ? selectedVoterIds : [],
+        },
+      });
+      navigate("..", { relative: "path" });
+    } catch (err) {
+      setError(err.message);
+      setBusy(false);
+    }
   };
 
   return (
@@ -34,12 +68,9 @@ export default function CreateElection() {
       <BackLink>Back to elections</BackLink>
       <h1 className="h2 fw-semibold mb-3">Create election</h1>
 
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          submit("create");
-        }}
-      >
+      <form onSubmit={submit}>
+        {error && <div className="alert alert-danger" role="alert">{error}</div>}
+        {voterError && <div className="alert alert-danger" role="alert">Could not load voters: {voterError}</div>}
         <div className="ci-card p-3 p-md-4 mb-3">
           <div className="mb-3">
             <label htmlFor="title" className="form-label">Election title</label>
@@ -68,11 +99,11 @@ export default function CreateElection() {
           <div className="row g-3 mb-3">
             <div className="col-md-6">
               <label htmlFor="start" className="form-label">Start date and time</label>
-              <input id="start" type="datetime-local" className="form-control" value={start} onChange={(e) => setStart(e.target.value)} />
+              <input id="start" type="datetime-local" className="form-control" value={start} onChange={(e) => setStart(e.target.value)} required />
             </div>
             <div className="col-md-6">
               <label htmlFor="end" className="form-label">End date and time</label>
-              <input id="end" type="datetime-local" className="form-control" value={end} onChange={(e) => setEnd(e.target.value)} />
+              <input id="end" type="datetime-local" className="form-control" value={end} onChange={(e) => setEnd(e.target.value)} required />
             </div>
           </div>
 
@@ -118,34 +149,36 @@ export default function CreateElection() {
           </div>
 
           <div className="mb-4">
-            <label htmlFor="who" className="form-label">Who can vote</label>
-            <select id="who" className="form-select" value={whoCanVote} onChange={(e) => setWhoCanVote(e.target.value)}>
-              {VOTER_GROUPS.map((g) => (
-                <option key={g}>{g}</option>
-              ))}
+            <label htmlFor="who" className="form-label">Eligible students</label>
+            <select id="who" className="form-select" value={eligibleMode} onChange={(e) => setEligibleMode(e.target.value)} disabled={voters === null || !!voterError}>
+              <option value="all">All active registered students</option>
+              <option value="selected">Choose students</option>
             </select>
-          </div>
-
-          <div className="d-flex align-items-center justify-content-between">
-            <label htmlFor="showResults">Show results to voters after closing</label>
-            <div className="form-check form-switch m-0 ci-switch">
-              <input
-                id="showResults"
-                className="form-check-input"
-                type="checkbox"
-                role="switch"
-                checked={showResults}
-                onChange={(e) => setShowResults(e.target.checked)}
-              />
-            </div>
+            {eligibleMode === "selected" && (
+              <>
+                <select
+                  className="form-select mt-2"
+                  multiple
+                  value={selectedVoterIds}
+                  onChange={(e) => setSelectedVoterIds(Array.from(e.target.selectedOptions, (option) => option.value))}
+                  aria-label="Select eligible students"
+                  disabled={voters === null || !!voterError}
+                >
+                  {activeVoters.map((voter) => (
+                    <option key={voter.id} value={voter.id}>{voter.name} — {voter.matricNumber}</option>
+                  ))}
+                </select>
+                <div className="form-text">The student picker lists up to 500 accounts. Choose “All active registered students” to include every active voter.</div>
+              </>
+            )}
+            {voters === null && !voterError && <div className="form-text">Loading registered students…</div>}
           </div>
         </div>
 
         <div className="d-flex flex-wrap justify-content-end gap-2">
-          <button type="button" className="btn btn-ci-outline btn-lg" onClick={() => submit("draft")}>
-            Save as draft
+          <button type="submit" className="btn btn-ci btn-lg" disabled={busy || voters === null || !!voterError || positions.length === 0}>
+            {busy ? "Creating…" : "Create election"}
           </button>
-          <button type="submit" className="btn btn-ci btn-lg">Create election</button>
         </div>
       </form>
     </>
