@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { loginWithGoogle, loginWithPassword, preloadGoogle } from "../../api.js";
 import GoogleIcon from "../for free/GoogleIcon.jsx";
 import Signs from "../for free/Signs.jsx";
 import bg from "../../assets/heyho-visual-1AhvVECjjpk-unsplash.png";
@@ -9,20 +10,32 @@ import "./LoginPage.css";
 export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
   const navigate = useNavigate();
+
+  // Load Google's script early so the popup opens instantly when the button is clicked
+  useEffect(() => {
+    preloadGoogle().catch(() => {});
+  }, []);
+
+  const run = async (signIn) => {
+    setBusy(true);
+    setError("");
+    try {
+      navigate(await signIn());
+    } catch (err) {
+      setError(err.message);
+      setBusy(false);
+    }
+  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    // TODO: call your auth API here
-    console.log("Login", { email, password });
-    // Mock routing until real auth: emails starting with "admin" go to the admin side
-    navigate(email.toLowerCase().startsWith("admin") ? "/admin" : "/voter");
+    run(() => loginWithPassword(email, password));
   };
 
-  const handleGoogle = () => {
-    // TODO: hook up Google sign-in
-    console.log("Google sign-in");
-  };
+  const handleGoogle = () => run(loginWithGoogle);
 
   return (
     <main
@@ -54,6 +67,12 @@ export default function LoginPage() {
 
               <h1 className="login__title display-5 text-center mb-4">LOGIN</h1>
 
+              {error && (
+                <div className="alert alert-danger py-2" role="alert">
+                  {error}
+                </div>
+              )}
+
               <div className="mb-3">
                 <label htmlFor="email" className="form-label fs-5">
                   Email
@@ -84,15 +103,16 @@ export default function LoginPage() {
                 />
               </div>
 
-              <a href="#forgot" className="link-dark small text-end mb-3">
+              <Link to="/forgot-password" className="link-dark small text-end mb-3">
                 Forgot Password?
-              </a>
+              </Link>
 
               <button
                 type="submit"
+                disabled={busy}
                 className="login__btn btn btn-lg rounded-pill shadow align-self-center px-5"
               >
-                LOGIN
+                {busy ? "PLEASE WAIT…" : "LOGIN"}
               </button>
 
               <div className="d-flex align-items-center gap-3 my-4">
@@ -103,6 +123,7 @@ export default function LoginPage() {
 
               <button
                 type="button"
+                disabled={busy}
                 className="login__btn btn btn-lg rounded-pill shadow d-flex align-items-center justify-content-center gap-2"
                 onClick={handleGoogle}
               >

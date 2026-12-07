@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { logout } from "../../api.js";
 import { voterUser, votingHistory } from "../../data/mockData.js";
 import { initials } from "../../data/helpers.js";
 import PageHeader from "../../components/Shared/PageHeader.jsx";
@@ -108,7 +109,7 @@ function VoterProfile() {
         </div>
       </div>
 
-      <button type="button" className="btn btn-ci-outline btn-lg" onClick={() => navigate("/")}>
+      <button type="button" className="btn btn-ci-outline btn-lg" onClick={() => { logout(); navigate("/"); }}>
         <i className="bi bi-box-arrow-right me-2" />
         Sign out
       </button>
@@ -150,7 +151,7 @@ function AdminProfile() {
         <div className="d-flex flex-wrap align-items-center gap-3">
           <button type="submit" className="btn btn-ci btn-lg">Save changes</button>
           {saved && <span className="ci-muted">Saved</span>}
-          <button type="button" className="btn btn-ci-outline btn-lg ms-auto" onClick={() => navigate("/")}>
+          <button type="button" className="btn btn-ci-outline btn-lg ms-auto" onClick={() => { logout(); navigate("/"); }}>
             <i className="bi bi-box-arrow-right me-2" />
             Log out
           </button>

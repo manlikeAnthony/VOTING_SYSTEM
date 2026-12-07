@@ -1,0 +1,1544 @@
+when i did npm i 
+it is taking long to load it
+
+First, give it a few more minutes. A first npm install for Vite + React downloads a lot of small files and can take 2-5 minutes on a slow connection. If it's been much longer than that, try these in order:
+
+Check that it's not frozen. Run it with progress output:
+bash
+npm install --verbose
+
+If lines are still scrolling, it's just slow. If nothing moves for several minutes, cancel with Ctrl + C and try the next step.
+
+Switch to a faster registry mirror. This often helps on slower connections:
+bash
+npm install --registry=https://registry.npmmirror.com
+Increase the timeouts and retries. This helps if the connection keeps dropping:
+bash
+npm config set fetch-retries 5
+npm config set fetch-retry-mintimeout 20000
+npm config set fetch-retry-maxtimeout 120000
+npm install
+Clear the cache and retry if it got stuck or errored halfway:
+bash
+npm cache clean --force
+rm -rf node_modules package-lock.json
+npm install
+Try pnpm. It's usually faster and uses less data:
+bash
+npm install -g pnpm
+pnpm install
+pnpm dev
+
+Also check these:
+
+Switch to a more stable network, or a phone hotspot, if your Wi-Fi is weak.
+Pause any VPN or antivirus scan on the folder, as they can slow installs a lot.
+Make sure you're on a recent Node version (18 or higher) with node -v.
+
+If it ends in an error, paste the message here and I'll help you fix it.
+
+0 verbose cli C:\Program Files\nodejs\node.exe C:\Program Files\nodejs\node_modules\npm\bin\npm-cli.js 1 info using npm@11.16.0 2 info using node@v24.18.0 3 silly config load:file:C:\Program Files\nodejs\node_modules\npm\npmrc 4 silly config load:file:C:\Users\FOLIO 1040\Downloads\castit-login\c
+
+PASTED
+
+this is a log of what happened when i disconnected from the internet
+
+Good news: the log shows the download itself finished. Every package was fetched. The failure came afterwards, when npm tried to run esbuild's install check on your machine.
+
+The key error is EBUSY on node_modules\@esbuild\win32-x64\esbuild.exe. Windows had that file locked right after it was extracted, so npm couldn't run it. This is almost always antivirus (Windows Defender) scanning the new .exe, and sometimes a synced folder or an open editor. The log also shows EPERM errors when npm tried to clean up, which is the same kind of file locking. Going offline wasn't the cause.
+
+Do this:
+
+Close VS Code and any other terminals open in that folder.
+Move the project out of Downloads to a plain path like C:\dev\castit-login. Downloads is often scanned or synced aggressively, and your folder is also nested twice (castit-login\castit-login), so flatten that while you're at it.
+Delete the leftovers from the failed install, from inside the project folder:
+bash
+rmdir /s /q node_modules
+del package-lock.json
+
+If Windows says a file is in use, restart the PC and delete it again.
+
+Exclude the folder from Defender for the install. Go to Windows Security → Virus & threat protection → Manage settings → Exclusions → Add C:\dev\castit-login. You can remove the exclusion afterwards.
+Install again. Most packages are already in your npm cache, so this should be much faster:
+bash
+npm install --prefer-offline
+If it still fails with EBUSY, skip the install scripts. esbuild's script only double-checks the binary, which is already downloaded:
+bash
+npm install --ignore-scripts
+npm run dev
+
+Then run npm run dev and open the localhost link it prints. If it fails again, paste the last 30 lines of the new error.
+
+added 63 packages, and audited 64 packages in 54s
+
+7 packages are looking for funding
+  run npm fund for details
+
+2 vulnerabilities (1 moderate, 1 high)
+
+To address all issues (including breaking changes), run:
+  npm audit fix --force
+
+Run npm audit for details.
+npm warn allow-scripts 1 package has install scripts not yet covered by allowScripts:
+npm warn allow-scripts   esbuild@0.21.5 (postinstall: node install.js)
+npm warn allow-scripts
+npm warn allow-scripts Run npm approve-scripts --allow-scripts-pending to review, or npm approve-scripts <pkg> to allow.
+
+Checking the dependency install and dev server startup.
+
+The install worked, so run:
+
+bash
+npm run dev
+
+Open the http://localhost:5173 link it prints. Vite reloads automatically when you edit a file.
+
+The allow-scripts warning just means npm skipped esbuild's post-install check. The esbuild binary was already downloaded, so Vite should run fine. If npm run dev fails with an esbuild error, run this and try again:
+
+bash
+npm approve-scripts esbuild
+npm rebuild esbuild
+
+The 2 vulnerabilities affect the Vite dev server, not your finished site. Don't run npm audit fix --force, because it would jump Vite to a new major version and could break the setup. You can ignore them while you build locally and upgrade Vite later.
+
+Once the page loads, put your screenshot next to it. Remember to export the crowd background from Figma as public/crowd-bg.png. Tell me what's off in spacing, fonts or colours and I'll adjust the CSS.
+
+10:43:34 AM [vite] warning: esbuild option was specified by "vite:react-babel" plugin. This option is deprecated, please use oxc instead.
+optimizeDeps.rollupOptions / ssr.optimizeDeps.rollupOptions is deprecated. Use optimizeDeps.rolldownOptions instead. Note that this option may be set by a plugin. Set VITE_DEPRECATION_TRACE=1 to see where it is called.
+[vite:react-babel] We recommend switching to @vitejs/plugin-react-oxc for improved performance. More information at https://vite.dev/rolldown
+Warning: Invalid input options (1 issue found)
+- For the "jsx". Invalid key: Expected never but received "jsx".
+
+  VITE v8.3.8  ready in 3239 ms
+
+  ➜  Local:   http://localhost:5173/
+  ➜  Network: use --host to expose
+  ➜  press h + enter to show help
+Warning: Invalid input options (1 issue found)
+- For the "jsx". Invalid key: Expected never but received "jsx".
+
+Those are only deprecation warnings, not errors. The key line is VITE v8.3.8 ready with Local: http://localhost:5173/, so the server is running. Open that link in your browser and the login page should show.
+
+The warnings appear because your install ended up with a newer Vite (v8) than I pinned in package.json, while @vitejs/plugin-react is still the older v4. They work together but the older plugin uses options Vite 8 has deprecated.
+
+If you want the warnings gone, update the plugin:
+
+bash
+npm install -D @vitejs/plugin-react@latest
+
+Then stop the server with Ctrl + C and run npm run dev again. If a warning remains after that, you can ignore it, since it doesn't affect the page.
+
+Once the page is open, compare it with your screenshot and tell me what's off, such as spacing, fonts, colours or the card position. Remember the crowd background needs to be exported from Figma as public/crowd-bg.png.
+
+castit-login.zip
+
+This is hw i want the place to be structured i av the images there and pls make it fine and dont let the div for the login page know as "login__panel" be too big on the screen like on my screen it is big and pls use bootstrap mostly only add css for what bootstrap cant do
+
+I'm checking the images you added so I can use the right ones in the rebuilt login page. Next I'm looking at the background photos.
+
+I rebuilt the login page with Bootstrap using the images you added, and it's in castit-login-updated.zip. I couldn't run it here because there's no network, so check it in your browser. You need to install Bootstrap once:
+
+bash
+npm install bootstrap
+npm run dev
+
+What changed
+
+Panel size: login__panel is now capped at 980px wide. It sizes to its content instead of a fixed aspect ratio, so it no longer fills a big screen. If it's still too big or too small for you, change max-width: 980px in LoginPage.css.
+Bootstrap layout: the page uses row, col-lg-6, rounded-5, form-control, btn rounded-pill, shadow and d-flex. The form stacks into one column on phones, with a small logo above it.
+Your images: the background is heyho-visual-1AhvVECjjpk-unsplash.png with a dark overlay, the logo is castit_logo_white_text_transparent.png, and the signs are yesno.png.
+Custom CSS: LoginPage.css is now about 60 lines. It only holds your brand colours (card, inputs, buttons), the glass blur on the panel, and the Alike font on the heading and buttons. Buttons are themed through Bootstrap's own --bs-btn-* variables.
+Files I fixed: GoogleIcon.jsx is copied into LoginPage/, because the old file imports pointed at files that had moved to components/for free/. I left that folder untouched, so you can delete it if you don't need it. main.jsx now imports Bootstrap's CSS.
+
+I added a "Your voice. Your vote." tagline in white under the logo, since the logo image doesn't include one. I also left your other pages (Pages/, Layout/) as they were.
+
+Open it and tell me what's still off, such as card size, spacing or colours, and I'll adjust it.
+
+Castit login updated
+ZIP
+
+i wont download bootstrap i will use bootstrap link for the web own
+
+Done, there's no Bootstrap install now. I updated castit-login-updated.zip to load Bootstrap from the web link instead.
+
+What changed
+
+index.html now has the Bootstrap 5.3.3 CDN link in the <head>:
+html
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+I removed the Bootstrap import from main.jsx and the bootstrap entry from package.json.
+
+You don't need to install anything new, because your existing node_modules already works. Just replace your project files with the ones from the zip (or copy over index.html, main.jsx and package.json) and run npm run dev.
+
+Bootstrap now needs an internet connection to load, including while you develop. If you're offline, the page will show without Bootstrap's styling.
+
+Castit login updated
+ZIP
+
+you did not do the register and src and some other files does not have information inthemand plss do the files i have here you should find their design in the assets
+   components
+    │   ├───for free
+    │   │       GoogleIcon.jsx
+    │   │       Logo.jsx
+    │   │       Signs.jsx
+    │   │       
+    │   ├───LoginPage
+    │   │       LoginPage.css
+    │   │       LoginPage.jsx
+    │   │       
+    │   └───RegisterPage
+    ├───Layout
+    │   │   Layout.jsx
+    │   │   
+    │   └───Pages
+    │           Candidates.jsx
+    │           Election.jsx
+    │           Help.jsx
+    │           Overview.jsx
+    │           Profile.jsx
+    │           Results.jsx
+    │           Voters.jsx
+    │           
+    └───Pages
+            AddCandidates.jsx
+            AwaitingResults.jsx
+            CreateElection.jsx
+            PublishedResult.jsx
+
+I'll go through your design screenshots in assets and check what's in each empty file.
+
+Every empty file now has content, built from your screenshots and using Bootstrap from the CDN. It's all in castit-login-updated.zip. All the files pass a syntax check and a bundle check, but I haven't seen it in a browser, so check spacing there.
+
+What's built
+
+Register page: the flag background, glass panel, the camping illustration on the left and the form on the right. It shows a "Passwords don't match" message when the two passwords differ.
+Layout: the dark sidebar with an admin or voter menu. On phones it turns into a scrolling bar at the top.
+Pages in Layout/Pages:
+Overview: stat cards, elections table, quick actions.
+Election: the elections list.
+Candidates: working position filter, delete, and an "Add candidate" tile.
+Voters: filter chips, search, table.
+Results: All / Published / Awaiting filter.
+Profile and Help: simple pages in the same style.
+Pages in Pages:
+CreateElection: add and remove positions, datetime fields, results toggle.
+AddCandidates: photo upload with preview.
+PublishedResult: progress bars, and the tie view with the runoff banner for Hostel council.
+AwaitingResults: the "Results aren't out yet" screen.
+
+The Register page and the other pages use Bootstrap classes plus a short CSS file of brand colours and small skins. The dashboard theme is in Layout/Layout.css, and all sample data is in src/data/mockData.js.
+
+Things to know
+
+No designs for four screens: the voter Dashboard, Profile, Help and the Elections list aren't in your Figma, so I built simple versions in the same style. Send designs and I'll match them.
+Invented sample data: I added a "Hostel council" card to the Results list (so the tie screen can be reached) and a small "Class representative 2025" result. Edit or remove them in mockData.js.
+Mock login: an email starting with "admin" opens /admin, any other email opens /voter. Replace this when you add real auth.
+New CDN link: index.html now also loads Bootstrap Icons from the CDN for the sidebar and button icons, so you still don't install anything.
+Moved and edited files: GoogleIcon.jsx now lives only in for free, and Logo.jsx and Signs.jsx there are updated. The login page now links to /register.
+Not in the design: the YES/NO signs, sidebar logo text and admin label are as shown in your Figma. The "Import CSV", "Import voters", "Add voter" and "Edit" buttons are visual only, with no action behind them yet.
+
+Run npm run dev and try /register, then log in with "admin@test.com" to see the admin side. Tell me what looks off against the designs and I'll adjust it.
+
+Castit login updated
+ZIP
+
+what is the password for the login
+
+There's no real password yet. The login is a mock, so it doesn't check anything.
+
+You can type any email and any password, as long as both fields aren't empty and the email looks like an email (for example ada@test.com and 123). It sends you straight in:
+
+An email that starts with admin, like admin@test.com, opens the admin side at /admin.
+Any other email, like ada@test.com, opens the voter side at /voter.
+
+Registering on /register doesn't save anything either. It just takes you back to the login page.
+
+For real passwords you'll need a backend (your own API, or something like Firebase or Supabase). The place to connect it is handleSubmit in LoginPage.jsx, where the TODO: call your auth API here comment is. If you tell me which backend you plan to use, I can wire that part up.
+
+why does the Already Signed Up? Login not go anywhere
+
+The link sends you to /, which is the login page. If nothing happens, you're most likely already on / and your App.jsx is showing the Register page there, so the click goes to the page you're already on.
+
+Check: look at the address bar when you're on the Register page.
+
+If it says localhost:5173/, your App.jsx renders RegisterPage directly and has no routes. That's the cause.
+If it says localhost:5173/register, the routes are working and I'd need to see what happens.
+
+Fix: make sure src/App.jsx is the routed version from the zip:
+
+jsx
+import { Route, Routes } from "react-router-dom";
+import LoginPage from "./components/LoginPage/LoginPage.jsx";
+import RegisterPage from "./components/RegisterPage/RegisterPage.jsx";
+
+export default function App() {
+  return (
+    <Routes>
+      <Route path="/" element={<LoginPage />} />
+      <Route path="/register" element={<RegisterPage />} />
+      {/* ...admin and voter routes from the zip */}
+    </Routes>
+  );
+}
+
+src/main.jsx must also wrap the app in <BrowserRouter>. The zip version does this.
+
+Then open http://localhost:5173/register to see the Register page. Clicking "Login" will take you to /, and "Sign up Today" on the login page will take you back to /register.
+
+If you've copied the zip files over and it still doesn't move, tell me what the address bar shows and whether the browser console (F12) has any red errors.
+
+the voters side should also have candidates and the admin side should also have profile that will enable him to logout
+just give me where to edits and i will do it not the whole folder
+
+Four small edits.
+
+1. src/Layout/Layout.jsx: add the menu items
+
+In the NAV object, add one line to each list:
+
+jsx
+admin: [
+  // ...existing items
+  { to: "/admin/results", label: "Results", icon: "bi-bar-chart" },
+  { to: "/admin/profile", label: "Profile", icon: "bi-person" },        // add
+],
+voter: [
+  { to: "/voter", label: "Dashboard", icon: "bi-grid", end: true },
+  { to: "/voter/elections", label: "Elections", icon: "bi-pencil-square" },
+  { to: "/voter/candidates", label: "Candidates", icon: "bi-people" },  // add
+  { to: "/voter/results", label: "Results", icon: "bi-bar-chart" },
+  // ...Profile and Help stay
+],
+
+2. src/App.jsx: add the routes
+
+Inside the admin block, add a profile route:
+
+jsx
+<Route path="profile" element={<Profile />} />
+
+Inside the voter block, add a candidates route:
+
+jsx
+<Route path="candidates" element={<Candidates role="voter" />} />
+
+Also change the admin one to <Candidates role="admin" /> so it's clear which is which.
+
+3. src/Layout/Pages/Candidates.jsx: make it view-only for voters
+
+Change the function line:
+
+jsx
+export default function Candidates({ role = "admin" }) {
+
+Wrap the three admin-only parts in role === "admin":
+
+a) The header "Add candidate" button:
+
+jsx
+<PageHeader title="Candidates">
+  {role === "admin" && (
+    <Link to="new" className="btn btn-ci btn-lg">
+      <i className="bi bi-plus-lg me-2" />
+      Add candidate
+    </Link>
+  )}
+</PageHeader>
+
+b) The edit and delete icons on each card:
+
+jsx
+{role === "admin" && (
+  <div className="d-flex justify-content-center gap-2">
+    {/* the existing edit Link and delete button stay here unchanged */}
+  </div>
+)}
+
+c) The dashed "Add candidate" tile at the end of the grid:
+
+jsx
+{role === "admin" && (
+  <div className="col">
+    {/* the existing dashed Link stays here unchanged */}
+  </div>
+)}
+
+4. src/Layout/Pages/Profile.jsx: add Log out
+
+Add the import and the hook:
+
+jsx
+import { useNavigate } from "react-router-dom";
+// inside the component, next to the other hooks:
+const navigate = useNavigate();
+
+Then in the buttons row, after the "Save changes" button, add:
+
+jsx
+<button
+  type="button"
+  className="btn btn-ci-outline btn-lg ms-auto"
+  onClick={() => navigate("/")}   // TODO: also clear your auth token here
+>
+  <i className="bi bi-box-arrow-right me-2" />
+  Log out
+</button>
+
+Log out currently just returns you to the login page. Once you add real auth, clear the token or session in that same onClick before navigating.
+
+The admin Profile page reuses the voter one, so it shows a "Student number" field. If you want that hidden for admins, tell me and I'll give you that edit too.
+
+give me the updated file for
+src/Layout/Pages/Candidates.jsx    and 
+src/Layout/Pages/Profile.jsx
+
+Both files are ready to replace src/Layout/Pages/Candidates.jsx and src/Layout/Pages/Profile.jsx.
+
+Candidates.jsx
+
+It takes a role prop. For voters (role="voter") the page is view-only: the "Add candidate" button, the edit and delete icons, and the dashed add tile are hidden. Admins see everything as before.
+
+Profile.jsx
+
+It has a Log out button on the right of the buttons row. For now it just takes you back to the login page. Clear your auth token or session at the TODO in handleLogout when you add real auth.
+It checks the URL to see whether you're on the admin or voter side, so the admin version shows "Admin User" and the admin subtitle, and hides the Student number field. You don't need to pass a prop for this.
+
+Both files pass a syntax check, but I haven't run them in a browser.
+
+You still need the edits from my last message in Layout.jsx and App.jsx: the new menu items and the candidates and profile routes.
+
+Candidates
+Code
+·JSX
+Profile
+Code
+·JSX
+voters.zip
+
+i found out now that the voters side is a different design so i will update you for that one but one of them is for the admin side if you check it  you will see it under the logo but that one for the adim you will update it in the amin portal and change the sidebar interface
+
+I'll open voters.zip and see what designs are in it.
+
+I'm still going through the voter designs, and I've seen five of the twelve. Next I'm looking at the rest, then I'll plan the changes to the voter pages and the admin sidebar.
+
+The voter and admin updates are in castit-voter-update.zip. It holds only the changed and new files, in the same folders as your project, so unzip it over your src folder and say yes to overwrite. It passes a bundle check, but I haven't opened it in a browser, so check the spacing there.
+
+One edit in index.html. Replace the Google Fonts link so it also loads Poppins (sidebar), Karla (body text) and DM Sans (headings):
+
+https://fonts.googleapis.com/css2?family=Alike&family=Oxanium:wght@400;500;600&family=Inter:wght@500;600&family=Poppins:wght@600&family=Karla:wght@400;500;600&family=DM+Sans:wght@500;600&display=swap
+
+New sidebar (both portals): your logo image, the new nav with the orange active item and white bar, and Log out at the bottom. Admin also gets "Admin" under the logo.
+
+Voter screens (nine designs):
+
+Dashboard: greeting, open election, stats, upcoming and past elections.
+Elections: an election list, then "Start voting".
+Ballot: one position at a time. Next stays disabled until you pick a candidate.
+Review: each choice has a Change link.
+Success: a random confirmation code.
+Results, Profile, Help and Contact support.
+
+Admin screens (three designs):
+
+Results overview: shows "Review and publish" where voters see "Awaiting publication".
+Result detail: has Export and Publish results buttons and position chips.
+Export and publish.
+
+I treated all three as admin because of "Review and publish", "Publish results" and the "Admin" label on the export screen. Tell me if you meant only one.
+
+Decisions to check
+
+Admin menu: your design shows five items, but I kept Candidates and Voters so those pages stay reachable. Delete those two lines in NAV in Layout.jsx if you don't want them.
+Voter menu: it follows the new design, so I removed Candidates from it.
+Colours: the old admin pages (Candidates, Voters, Create election and so on) now use the new fonts and colours so everything matches.
+Naming: your designs mix "2025" and "2026" for the sports and class elections, so I used 2025 everywhere. Change it in data/mockData.js.
+Ballot data: the voter ballot uses the candidates from your designs (President, General secretary, Welfare director), not the admin candidates list.
+Skipped: the stray "View results" link next to Faculty representative in the dashboard design.
+Unused file: Pages/AwaitingResults.jsx is no longer used, and you can delete it.
+
+Open /voter to try the whole voting flow, and /admin/results for the admin side. Tell me what looks off against the designs and I'll adjust it.
+
+Castit voter update
+ZIP
+
+the design for the admin side is the old design not the neww design because the new design is for the voters side only but leave the logout button in the admin sidebar and the admin side does not need the help page and contact us page aswell
+
+Understood: the admin side keeps the old look (old sidebar, Figtree font, old colours) and the new look is for voters only. I'm splitting the styling into two themes, restoring the old admin sidebar with a Log out button, and removing Help and Contact support from admin.
+
+Admin is back to the old design and the new design is for voters only. The fix is in castit-admin-fix.zip with 6 files. Unzip it over your project, keeping the folder paths. It passes a bundle check, but I haven't opened it in a browser.
+
+Files in the zip
+
+src/Layout/Layout.jsx
+src/Layout/Layout.css
+src/components/Shared/StatusBadge.jsx
+src/components/Shared/PositionResults.jsx
+src/Layout/Pages/Overview.jsx
+src/App.jsx
+
+What changed
+
+Admin sidebar: the old look again, with the CastIt logo mark and "Admin" under it. Its items are Overview, Elections, Candidates, Voters, Results and Profile, with Log out at the bottom.
+Admin look: admin also gets the old Figtree font, colours, outline buttons, green badges and bar colours. The page title is "Overview" again.
+Voter look: voters keep the new design (Poppins sidebar, Karla text, orange active item).
+Admin Help and Contact support: I removed both routes and the Help menu item. Help and Contact support are now voter-only.
+
+The admin Results pages (overview, result detail, export and publish) are still there, now in the old admin look. Everything uses the same colour variables, so the two themes are defined once in Layout.css, under .ci-admin and .ci-voter. You can adjust either theme there without touching the pages.
+
+In index.html, keep Figtree in your Google Fonts link along with the new fonts (Poppins, Karla, DM Sans). Admin needs Figtree and voters need the others.
+
+Open /admin and /voter side by side and tell me what looks off.
+
+Castit admin fix
+ZIP
+backend.zip
+
+so i got the back end and this is the backend 
+i have a few errors
+so far 1. i want the google sso on the login page to work and also add it to the register page if need be 
+2. i want to have a password reset page that works so when i click forgot password i am redirected to a new page to do 
+3. also to be able to import a csv file of the voters with the import button
+
+and also it is the voters information that should be displayed not the dummy
+
+and that is for now
+
+I'll open the backend first to see what endpoints it has.
+
+Paused: Your free usage returns at 7:10 PM. Continue then.
+
+
+
+
+
+
+
+
+
+Picking up where it paused: I'll open your backend first to see what endpoints it has, then wire up Google SSO, password reset and the voter CSV import.
+
+Response
+
+No files found
+
+I can't see backend.zip in this chat. The workspace has no files at all, including your earlier project zips, so I can't read your routes, models or auth code. The usage pause probably dropped the attachments. I won't guess at your endpoints, because code written against the wrong routes or field names would just fail.
+
+Please re-attach these:
+
+backend.zip, or at least these files: the main server file (server.js or app.js), the routes, the user and voter models, and .env.example with the secret values removed.
+Your current src folder, or just these files: App.jsx, LoginPage.jsx, RegisterPage.jsx, Layout/Pages/Voters.jsx and data/mockData.js.
+
+Some details will save a round trip:
+
+Google SSO: do you already have a Google Cloud OAuth Client ID? If not, you need to create one in Google Cloud Console under APIs & Services → Credentials, and add http://localhost:5173 as an authorised JavaScript origin.
+Password reset: does the backend already send email, for example with Nodemailer or Resend? The reset link needs an email service. If there isn't one, I'll add it.
+CSV import: which columns will your voter CSV have, for example name, email and student number?
+
+Once the files are here, I'll go through the three tasks in order and give you the edits for each. For the voters list, I'll replace the dummy data with a fetch from your API.
+
+backend.zip
+castit-login.zip
+
+These are the folders i cant tell you everything i did in the former chat but lets continue to be there for each other
+
+Both zips are here now, so I'll unpack them and read the backend first.
+
+Request
+mkdir -p /home/claude/be /home/claude/fe && cd /home/claude && unzip -q -o /mnt/user-data/attachments/8228b0a2-2937-522a-be11-e5305714ad6c/20cd2620-backend.zip -d be && unzip -q -o /mnt/user-data/attachments/8228b0a2-2937-522a-be11-e5305714ad6c/35c781be-castit-login.zip -d fe && find be fe -path '*/node_modules' -prune -o -type f -print | grep -v -E '\.(png|jpg|jpeg|svg|webp)$' | head -150
+Response
+be/backend/requirements.txt
+be/backend/README.md
+be/backend/api/serializers.py
+be/backend/api/errors.py
+be/backend/api/auth.py
+be/backend/api/services/voting.py
+be/backend/api/services/__init__.py
+be/backend/api/services/results.py
+be/backend/api/services/elections.py
+be/backend/api/views/voting.py
+be/backend/api/views/auth.py
+be/backend/api/views/__init__.py
+be/backend/api/views/results.py
+be/backend/api/views/setup.py
+be/backend/api/views/elections.py
+be/backend/api/views/voters.py
+be/backend/api/management/__init__.py
+be/backend/api/management/commands/seed_admin.py
+be/backend/api/management/commands/__init__.py
+be/backend/api/management/commands/seed_demo.py
+be/backend/api/__init__.py
+be/backend/api/migrations/__init__.py
+be/backend/api/migrations/0001_initial.py
+be/backend/api/permissions.py
+be/backend/api/tests.py
+be/backend/api/models.py
+be/backend/api/apps.py
+be/backend/api/urls.py
+be/backend/api/utils.py
+be/backend/evs/__init__.py
+be/backend/evs/settings.py
+be/backend/evs/urls.py
+be/backend/evs/wsgi.py
+be/backend/manage.py
+be/backend/scripts/demo_flow.py
+be/backend/.gitignore
+be/backend/.env.example
+be/backend/postman/EVS_Demo_Flow.postman_collection.json
+fe/castit-login/vite.config.js
+fe/castit-login/src/components/RegisterPage/RegisterPage.css
+fe/castit-login/src/components/RegisterPage/RegisterPage.jsx
+fe/castit-login/src/components/Shared/VoterSections.jsx
+fe/castit-login/src/components/Shared/BackLink.jsx
+fe/castit-login/src/components/Shared/Note.jsx
+fe/castit-login/src/components/Shared/PageHeader.jsx
+fe/castit-login/src/components/Shared/PositionResults.jsx
+fe/castit-login/src/components/Shared/StatusBadge.jsx
+fe/castit-login/src/components/Shared/ElectionsTable.jsx
+fe/castit-login/src/components/for free/Logo.jsx
+fe/castit-login/src/components/for free/GoogleIcon.jsx
+fe/castit-login/src/components/for free/Signs.jsx
+fe/castit-login/src/components/LoginPage/LoginPage.jsx
+fe/castit-login/src/components/LoginPage/LoginPage.css
+fe/castit-login/src/index.css
+fe/castit-login/src/App.jsx
+fe/castit-login/src/Pages/ExportPublish.jsx
+fe/castit-login/src/Pages/ReviewVote.jsx
+fe/castit-login/src/Pages/ContactSupport.jsx
+fe/castit-login/src/Pages/AdminResultDetail.jsx
+fe/castit-login/src/Pages/AddCandidates.jsx
+fe/castit-login/src/Pages/VoteSuccess.jsx
+fe/castit-login/src/Pages/CreateElection.jsx
+fe/castit-login/src/Pages/Ballot.jsx
+fe/castit-login/src/Pages/AwaitingResults.jsx
+fe/castit-login/src/Pages/PublishedResult.jsx
+fe/castit-login/src/Pages/ElectionOpened.jsx
+fe/castit-login/src/data/mockData.js
+fe/castit-login/src/data/helpers.js
+fe/castit-login/src/main.jsx
+fe/castit-login/src/Layout/Layout.css
+fe/castit-login/src/Layout/Pages/Profile.jsx
+fe/castit-login/src/Layout/Pages/Help.jsx
+fe/castit-login/src/Layout/Pages/Candidates.jsx
+fe/castit-login/src/Layout/Pages/Overview.jsx
+fe/castit-login/src/Layout/Pages/Results.jsx
+fe/castit-login/src/Layout/Pages/Election.jsx
+fe/castit-login/src/Layout/Pages/Voters.jsx
+fe/castit-login/src/Layout/Layout.jsx
+fe/castit-login/README.md
+fe/castit-login/index.html
+fe/castit-login/.gitignore
+fe/castit-login/package-lock.json
+fe/castit-login/package.json
+A Django backend. I'll read the auth, voter and model code.
+Request
+cd /home/claude/be/backend && cat README.md requirements.txt .env.example api/urls.py api/models.py api/views/auth.py api/auth.py api/views/voters.py
+Response
+# Electronic Voting System: Backend (Django REST Framework)
+
+Implements the SRS "Electronic Voting System – SRS & Technical Implementation Guide" (REST API under `/api/v1`).
+Stack: Django 5 + DRF, JWT (PyJWT), bcrypt, PostgreSQL (SQLite fallback for quick dev).
+
+## Run it
+```bash
+python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+cp .env.example .env                                    # then edit secrets / DATABASE_URL
+python manage.py migrate
+python manage.py seed_admin                             # uses ADMIN_* from .env
+python manage.py seed_demo                              # optional: 3 voters + a DRAFT election
+python manage.py runserver
+python manage.py test api                               # 38 tests (bcrypt makes them take ~1 min)
+```
+PostgreSQL: create a database, then set `DATABASE_URL=postgres://user:pass@localhost:5432/evs` in `.env`.
+Production: `DEBUG=false`, set `DJANGO_SECRET_KEY`, `JWT_SECRET`, `ALLOWED_HOSTS`, `CORS_ALLOWED_ORIGINS`,
+and run `gunicorn evs.wsgi`.
+
+## Layout
+```
+evs/                settings, urls, wsgi
+api/models.py       users, elections, positions, candidates, eligibility, participation, ballots, selections
+api/auth.py         JWT creation + requireAuth (re-checks the account is active on every request)
+api/permissions.py  requireRole: IsAdmin / IsVoter
+api/errors.py       { "error": { code, message, details } } envelope + central handler
+api/services/       elections (state machine), voting (transactional submit), results
+api/views/          auth, voters, elections, setup (positions/candidates/eligibility), voting, results
+api/tests.py        SRS section 14 test plan
+```
+
+## Endpoints
+Exactly as SRS section 8, plus three small additions marked (+).
+
+| Area | Endpoints |
+|---|---|
+| Auth | `POST /auth/login`, `GET /auth/me`, `POST /auth/logout` |
+| Voters (ADMIN) | `GET/POST /admin/voters`, `GET/PUT /admin/voters/:id`, `PATCH /admin/voters/:id/status` |
+| Elections (ADMIN) | `GET/POST /elections`, `GET/PUT/DELETE /elections/:id`, `POST /elections/:id/open`, `POST /elections/:id/close`, (+) `POST /elections/:id/schedule`, (+) `POST /elections/:id/release-results`, `GET /elections/:id/stats`, `GET /admin/dashboard` |
+| Setup (ADMIN) | `GET/POST /elections/:id/positions`, `PUT/DELETE /positions/:id`, `GET/POST /positions/:id/candidates`, `PUT/DELETE /candidates/:id` |
+| Eligibility (ADMIN) | `POST/GET /elections/:id/eligibility`, `DELETE /elections/:id/eligibility/:voterId` |
+| Voter | `GET /voter/elections`, `GET /voter/elections/:id/ballot`, `GET /voter/elections/:id/status`, `POST /elections/:id/ballots` |
+| Results | `GET /elections/:id/results` (ADMIN once COMPLETED; eligible VOTER once COMPLETED **and** released) |
+
+## Decisions where the SRS was silent or inconsistent (tell the frontend team)
+1. **Duplicate voter error codes:** SRS 8.3 says `EMAIL_EXISTS` / `MATRIC_NUMBER_EXISTS`; 11.1 says `DUPLICATE_USER_IDENTIFIER`. The API returns the specific 8.3 codes (`DUPLICATE_USER_IDENTIFIER` only on a rare race).
+2. **Releasing results:** closing sets `COMPLETED` and, by default, `resultsReleased=true`. Send `{"releaseResults": false}` to the close call to hold results back, then call (+) `release-results` later. Admins can always see results once COMPLETED.
+3. **SCHEDULED:** the SRS has the state but no endpoint, so (+) `POST /elections/:id/schedule` was added. `open` works from DRAFT or SCHEDULED.
+4. **Voting window:** `open` fails if `endAt` is already past. Ballots are accepted only when status is ACTIVE **and** `startAt <= now <= endAt`. For a live demo, set `startAt` in the past.
+5. **`GET /voter/elections/:id/ballot`:** DRAFT -> 404, not eligible -> 403, COMPLETED -> 409 `ELECTION_NOT_ACTIVE`, already voted -> 409 `ALREADY_VOTED`; otherwise 200 with `canVote` (false while SCHEDULED or outside the window). Voters never see DRAFT elections.
+6. **Eligibility:** can be granted until COMPLETED, but revoked only while DRAFT/SCHEDULED and before the voter has voted.
+7. **IDs are UUIDs** (the `elc_123` / `usr_123` ex
+
+Output truncated
+
+Request
+cd /home/claude/be/backend && cat evs/settings.py api/serializers.py api/utils.py api/permissions.py api/errors.py api/views/setup.py
+Response
+import os
+from pathlib import Path
+
+import dj_database_url
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+
+try:
+    from dotenv import load_dotenv
+
+    load_dotenv(BASE_DIR / ".env")
+except ImportError:  # pragma: no cover
+    pass
+
+
+def env_bool(name, default=False):
+    return os.environ.get(name, str(default)).strip().lower() in ("1", "true", "yes", "on")
+
+
+def env_list(name, default=""):
+    return [v.strip() for v in os.environ.get(name, default).split(",") if v.strip()]
+
+
+DEBUG = env_bool("DEBUG", False)
+
+SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY")
+if not SECRET_KEY:
+    if DEBUG:
+        SECRET_KEY = "dev-only-insecure-key"
+    else:
+        raise RuntimeError("DJANGO_SECRET_KEY must be set when DEBUG is false.")
+
+JWT_SECRET = os.environ.get("JWT_SECRET") or SECRET_KEY
+JWT_EXPIRY_MINUTES = int(os.environ.get("JWT_EXPIRY_MINUTES", "120"))
+
+ALLOWED_HOSTS = env_list("ALLOWED_HOSTS", "localhost,127.0.0.1")
+
+INSTALLED_APPS = [
+    "django.contrib.contenttypes",
+    "django.contrib.auth",
+    "corsheaders",
+    "rest_framework",
+    "api",
+]
+
+MIDDLEWARE = [
+    "django.middleware.security.SecurityMiddleware",
+    "corsheaders.middleware.CorsMiddleware",
+    "django.middleware.common.CommonMiddleware",
+]
+
+ROOT_URLCONF = "evs.urls"
+WSGI_APPLICATION = "evs.wsgi.application"
+APPEND_SLASH = False
+
+AUTH_USER_MODEL = "api.User"
+
+DATABASES = {
+    "default": dj_database_url.config(
+        default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}", conn_max_age=60
+    )
+}
+
+# bcrypt for password hashing (FR-02).
+PASSWORD_HASHERS = [
+    "django.contrib.auth.hashers.BCryptSHA256PasswordHasher",
+]
+
+LANGUAGE_CODE = "en-us"
+TIME_ZONE = "UTC"
+USE_TZ = True
+DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+REST_FRAMEWORK = {
+    "DEFAULT_AUTHENTICATION_CLASSES": ["api.auth.JWTAuthentication"],
+    # Secure by default: every view needs a valid token unless it opts out.
+    "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
+    "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
+    "DEFAULT_PARSER_CLASSES": ["rest_framework.parsers.JSONParser"],
+    "EXCEPTION_HANDLER": "api.errors.exception_handler",
+    "DEFAULT_THROTTLE_RATES": {"login": os.environ.get("LOGIN_RATE", "10/min")},
+    "UNAUTHENTICATED_USER": "django.contrib.auth.models.AnonymousUser",
+}
+
+# CORS allowlist (11.2)
+CORS_ALLOWED_ORIGINS = env_list("CORS_ALLOWED_ORIGINS", "http://localhost:5173,http://localhost:3000")
+CORS_ALLOW_HEADERS = ["authorization", "content-type", "accept"]
+
+# Security headers / HTTPS in deployment
+if not DEBUG:
+    SECURE_SSL_REDIRECT = env_bool("SECURE_SSL_REDIRECT", True)
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SECURE_HSTS_SECONDS = 31536000
+SECURE_CONTENT_TYPE_NOSNIFF = True
+X_FRAME_OPTIONS = "DENY"
+
+# Never log request bodies, tokens or selections. Only warnings/errors, no payloads.
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {"console": {"class": "logging.StreamHandler"}},
+    "root": {"handlers": ["console"], "level": "WARNING"},
+}
+"""Input validation (DRF serializers) and output presenters (plain dicts)."""
+from rest_framework import serializers
+
+from .errors import APIError
+from .utils import iso
+
+
+# ---------------------------------------------------------------- input ----
+class LoginSerializer(serializers.Serializer):
+    email = serializers.CharField(max_length=255)
+    password = serializers.CharField(max_length=128, trim_whitespace=False)
+
+
+class VoterCreateSerializer(serializers.Serializer):
+    name = serializers.CharField(max_length=150)
+    email = serializers.EmailField(max_length=255)
+    matricNumber = serializers.CharField(max_length=50)
+    temporaryPassword = serializers.CharField(min_length=8, max_length=128, trim_whitespace=False)
+
+
+class VoterUpdateSerializer(serializers.Serializer):
+    name = serializers.CharField(max_length=150)
+    email = serializers.EmailField(max_length=255)
+    matricNumber = serializers.CharField(max_length=50)
+
+
+class VoterStatusSerializer(serializers.Serializer):
+    isActive = s
+
+Output truncated
+
+Now the frontend files I'll be changing.
+Request
+cd /home/claude/fe/castit-login && cat package.json index.html src/main.jsx src/App.jsx src/components/LoginPage/LoginPage.jsx src/Layout/Pages/Voters.jsx; grep -n -i "voter" src/data/mockData.js | head -30; cat src/data/helpers.js | head -40; ls src/components/RegisterPage; wc -l src/components/RegisterPage/RegisterPage.jsx
+Response
+{
+  "name": "castit-login",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^7.18.7"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.3.0",
+    "vite": "^8.3.8"
+  }
+}<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CastIt</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+      rel="stylesheet"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Alike&family=Oxanium:wght@400;500;600&family=Inter:wght@500;600&family=Figtree:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
+import { StrictMode } from "react";
+import ReactDOM from "react-dom/client";
+import { BrowserRouter } from "react-router-dom";
+import "./index.css";
+import App from "./App.jsx";
+
+ReactDOM.createRoot(document.getElementById("root")).render(
+  <StrictMode>
+    <BrowserRouter>
+      <App />
+    </BrowserRouter>
+  </StrictMode>
+);
+import { Route, Routes } from "react-router-dom";
+
+import LoginPage from "./components/LoginPage/LoginPage.jsx";
+import RegisterPage from "./components/RegisterPage/RegisterPage.jsx";
+
+import Layout from "./Layout/Layout.jsx";
+import Overview from "./Layout/Pages/Overview.jsx";
+import Election from "./Layout/Pages/Election.jsx";
+import Candidates from "./Layout/Pages/Candidates.jsx";
+import Voters from "./Layout/Pages/Voters.jsx";
+import Results from "./Layout/Pages/Results.jsx";
+import Profile from "./Layout/Pages/Profile.jsx";
+import Help from "./Layout/Pages/Help.jsx";
+
+import CreateElection from "./Pages/CreateElection.jsx";
+import AddCandidates from "./Pages/AddCandidates.jsx";
+import ElectionOpened from "./Pages/ElectionOpened.jsx";
+import Ballot from "./Pages/Ballot.jsx";
+import PublishedResult from "./Pages/PublishedResult.jsx";
+import AdminResultDetail from "./Pages/AdminResultDetail.jsx";
+import ExportPublish from "./Pages/ExportPublish.jsx";
+import ContactSupport from "./Pages/ContactSupport.jsx";
+
+export default function App() {
+  return (
+    <Routes>
+      <Route path="/" element={<LoginPage />} />
+      <Route path="/register" element={<RegisterPage />} />
+
+      {/* Admin portal */}
+      <Route path="/admin" element={<Layout role="admin" />}>
+        <Route index element={<Overview role="admin" />} />
+        <Route path="elections" element={<Election role="admin" />} />
+        <Route path="elections/new" element={<CreateElection />} />
+        <Route path="candidates" element={<Candidates role="admin" />} />
+        <Route path="candidates/new" element={<AddCandidates />} />
+        <Route path="voters" element={<Voters />} />
+        <Route path="results" element={<Results role="admin" />} />
+        <Route path="results/:slug" element={<AdminResultDetail />} />
+        <Route path="results/:slug/publish" element={<ExportPublish />} />
+        <Route path="profile" element={<Profile />} />
+      </Route>
+
+      {/* Voter portal */}
+      <Route path="/voter" element={<Layout role="voter" />}>
+        <Route index element={<Overview role="voter" />} />
+        <Route path="elections" element={<Election role="voter" />} />
+        <Route path="elections/:id" element={<ElectionOpened />} />
+        <Route path="elections/:id/vote" element={<Ballot />} />
+        <Route path="results" element={<Results role="voter" />} />
+        <Route path="results/:slug" element={<PublishedResult />} />
+        <Route path="profile" element={
+
+Output truncated
+
+Request
+cat src/components/RegisterPage/RegisterPage.jsx; sed -n 25,46p src/data/mockData.js; cat src/Layout/Pages/Profile.jsx | head -60; cat src/components/Shared/StatusBadge.jsx; cat /home/claude/be/backend/api/management/commands/seed_demo.py | head -40
+Response
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import Logo from "../for free/Logo.jsx";
+import bg from "../../assets/heyho-visual-D4SjzbHv6pE-unsplash.png";
+import side from "../../assets/spacepixel-creative-fvX-jX5x-hE-unsplash.png";
+import "./RegisterPage.css";
+
+export default function RegisterPage() {
+  const navigate = useNavigate();
+  const [form, setForm] = useState({ name: "", email: "", password: "", confirm: "" });
+
+  const update = (key) => (e) => setForm({ ...form, [key]: e.target.value });
+  const mismatch = form.confirm !== "" && form.password !== form.confirm;
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (mismatch) return;
+    // TODO: call your register API here
+    console.log("Register", form);
+    navigate("/");
+  };
+
+  return (
+    <main
+      className="register d-flex align-items-center justify-content-center min-vh-100 p-3"
+      style={{ backgroundImage: `url(${bg})` }}
+    >
+      <section className="register__panel w-100 rounded-5 p-3 p-lg-4">
+        <div className="row g-4 align-items-stretch">
+          {/* Brand + illustration (desktop only) */}
+          <div className="col-lg-5 d-none d-lg-flex flex-column gap-3">
+            <Logo />
+            <img src={side} alt="" className="register__art rounded-5 w-100 flex-grow-1" />
+          </div>
+
+          {/* Form */}
+          <div className="col-12 col-lg-7">
+            <form
+              className="register__card rounded-5 p-4 p-md-5 h-100 d-flex flex-column"
+              onSubmit={handleSubmit}
+            >
+              <div className="d-lg-none mb-3">
+                <Logo size={44} />
+              </div>
+
+              <h1 className="register__title display-5 text-center mb-4">REGISTER</h1>
+
+              <div className="mb-3">
+                <label htmlFor="name" className="form-label">Name</label>
+                <input id="name" className="register__input form-control form-control-lg rounded-4 border-0" value={form.name} onChange={update("name")} autoComplete="name" required />
+              </div>
+
+              <div className="mb-3">
+                <label htmlFor="email" className="form-label">Email</label>
+                <input id="email" type="email" className="register__input form-control form-control-lg rounded-4 border-0" value={form.email} onChange={update("email")} autoComplete="email" required />
+              </div>
+
+              <div className="mb-3">
+                <label htmlFor="password" className="form-label">Password</label>
+                <input id="password" type="password" className="register__input form-control form-control-lg rounded-4 border-0" value={form.password} onChange={update("password")} autoComplete="new-password" minLength={8} required />
+              </div>
+
+              <div className="mb-4">
+                <label htmlFor="confirm" className="form-label">Confirm Password</label>
+                <input
+                  id="confirm"
+                  type="password"
+                  className={`register__input form-control form-control-lg rounded-4 border-0 ${mismatch ? "is-invalid" : ""}`}
+                  value={form.confirm}
+                  onChange={update("confirm")}
+                  autoComplete="new-password"
+                  required
+                />
+                <div className="invalid-feedback">Passwords don’t match.</div>
+              </div>
+
+              <button type="submit" className="register__btn btn btn-lg rounded-pill shadow align-self-center px-5">
+                SIGN UP
+              </button>
+
+              <p className="text-center mt-3 mb-0">
+                Already Signed Up?{" "}
+                <Link to="/" className="link-dark text-decoration-none ms-1">Login</Link>
+              </p>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+  );
+}
+  { id: 6, name: "Tunde Adeyemi", position: "Treasurer" },
+  { id: 7, name: "Ngozi Nwosu", position: "Treasurer" },
+];
+
+export const avatarColors = ["#b9c48f", "#e6dcc8", "#e4c4b4"];
+
+export const voterCounts = [
+  { 
+
+Output truncated
+
+Settling the login and account design choices.
+
+Checking how to verify Google sign-in tokens.
+
+Planning how to handle Google sign-in on registration.
+
+Planning password reset and CSV voter import.
+
+Wiring the login to the real API.
+
+Choosing the Google sign-in approach for the login button.
+
+The backend has no Google login, password reset or bulk import, and no email sending, so each needs a backend piece as well as the frontend. I'll check what I can run here to test it.
+
+Request
+cd /home/claude/be/backend && cat evs/urls.py; python3 -c "import django,rest_framework,jwt,bcrypt,corsheaders,dj_database_url,dotenv;print(django.__version__)" 2>&1 | tail -1; grep -n "def test\|^class " api/tests.py | head -60; grep -n "logout\|Log out\|navigate" /home/claude/fe/castit-login/src/Layout/Pages/Profile.jsx /home/claude/fe/castit-login/src/Layout/Layout.jsx
+Response
+from django.urls import include, path
+
+handler404 = "api.errors.not_found"
+handler500 = "api.errors.server_error"
+
+urlpatterns = [
+    path("api/v1/", include("api.urls")),
+]
+ModuleNotFoundError: No module named 'django'
+17:class Base(APITestCase):
+74:class AuthTests(Base):
+75:    def test_admin_and_voter_login(self):
+82:    def test_wrong_credentials_generic(self):
+89:    def test_me_and_missing_token(self):
+96:    def test_inactive_user_rejected_even_with_valid_token(self):
+105:    def test_login_rate_limited(self):
+112:    def test_password_is_hashed(self):
+115:    def test_garbage_token(self):
+120:class RoleAndVoterMgmtTests(Base):
+121:    def test_voter_cannot_create_election(self):
+128:    def test_voter_cannot_access_admin_voters(self):
+132:    def test_admin_cannot_submit_ballot(self):
+137:    def test_create_voter_and_duplicates(self):
+151:    def test_voter_update_status_and_search(self):
+163:    def test_admin_account_not_manageable_as_voter(self):
+167:    def test_unknown_route_is_json_404(self):
+173:class ElectionSetupTests(Base):
+174:    def test_create_and_invalid_dates(self):
+185:    def test_cannot_open_without_positions_or_candidates(self):
+194:    def test_lock_after_active(self):
+212:    def test_delete_draft_election(self):
+217:    def test_eligibility_grant_list_revoke(self):
+227:    def test_schedule_then_open(self):
+234:class VotingTests(Base):
+239:    def test_successful_ballot_and_privacy_schema(self):
+252:    def test_duplicate_ballot(self):
+259:    def test_db_constraint_blocks_duplicate_participation(self):
+265:    def test_ineligible_voter(self):
+272:    def test_incomplete_ballot_leaves_nothing(self):
+281:    def test_duplicate_position_selection(self):
+290:    def test_candidate_from_other_position(self):
+299:    def test_candidate_from_another_election_rejected(self):
+307:    def test_voter_id_in_body_is_ignored(self):
+316:    def test_closed_election_rejects_votes(self):
+323:    def test_outside_time_window_rejected(self):
+329:    def test_voter_lists_status_and_ballot(self):
+343:    def test_other_voter_cannot_see_election(self):
+348:    def test_revoke_blocked_once_active_or_voted(self):
+355:class ResultsTests(Base):
+356:    def test_results_hidden_until_completed(self):
+363:    def test_results_correct_after_close(self):
+396:    def test_unreleased_results_hidden_from_voters_only(self):
+407:    def test_dashboard(self):
+/home/claude/fe/castit-login/src/Layout/Pages/Profile.jsx:18:  const navigate = useNavigate();
+/home/claude/fe/castit-login/src/Layout/Pages/Profile.jsx:111:      <button type="button" className="btn btn-ci-outline btn-lg" onClick={() => navigate("/")}>
+/home/claude/fe/castit-login/src/Layout/Pages/Profile.jsx:121:  const navigate = useNavigate();
+/home/claude/fe/castit-login/src/Layout/Pages/Profile.jsx:153:          <button type="button" className="btn btn-ci-outline btn-lg ms-auto" onClick={() => navigate("/")}>
+/home/claude/fe/castit-login/src/Layout/Pages/Profile.jsx:155:            Log out
+/home/claude/fe/castit-login/src/Layout/Layout.jsx:24:  const navigate = useNavigate();
+/home/claude/fe/castit-login/src/Layout/Layout.jsx:27:  const logout = () => {
+/home/claude/fe/castit-login/src/Layout/Layout.jsx:29:    navigate("/");
+/home/claude/fe/castit-login/src/Layout/Layout.jsx:70:          className="ci-logout btn btn-link text-decoration-none d-flex align-items-center gap-3 mt-2"
+/home/claude/fe/castit-login/src/Layout/Layout.jsx:71:          onClick={logout}
+/home/claude/fe/castit-login/src/Layout/Layout.jsx:74:          Log out
+
+Setting up the backend changes without Django available.
+
+Listing the backend files to edit and add.
+
+Writing serializers and the Google token check code.
+
+Writing last-login update and password reset flow.
+
+Writing the CSV import view with header mapping.
+
+Working around the missing Django install to verify the backend
+Request
+cat > api/services/google.py <<'EOF'
+"""Verify a Google access token (from the frontend's Google sign-in popup).
+
+We ask Google's tokeninfo endpoint who the token belongs to, then check that it was issued to
+OUR OAuth client (aud == GOOGLE_CLIENT_ID) and that Google has verified the email address.
+Uses only the standard library, so there is nothing extra to install.
+"""
+import json
+import logging
+import urllib.error
+import urllib.parse
+import urllib.request
+
+from django.conf import settings
+
+from ..errors import APIError
+
+logger = logging.getLogger(__name__)
+TOKENINFO_URL = "https://oauth2.googleapis.com/tokeninfo"
+
+def fetch_tokeninfo(access_token):
+    """Return Google's tokeninfo dict, or None if Google rejects the token. (Patched in tests.)"""
+    url = TOKENINFO_URL + "?" + urllib.parse.urlencode({"access_token": access_token})
+    try:
+        with urllib.request.urlopen(url, timeout=8) as resp:  # noqa: S310 (fixed https URL)
+            return json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError:
+        return None  # Google answers 400 for invalid / expired tokens
+    except (urllib.error.URLError, TimeoutError, ValueError):
+        logger.warning("Could not reach Google to verify a token")
+        raise APIError(503, "GOOGLE_UNAVAILABLE", "Could not reach Google. Please try again.")
+
+def verified_google_email(access_token):
+    if not settings.GOOGLE_CLIENT_ID:
+… (+254 more rows)
+Response
+38:GOOGLE_CLIENT_ID = os.environ.get("GOOGLE_CLIENT_ID", "").strip()
+53:ALLOWED_HOSTS = env_list("ALLOWED_HOSTS", "localhost,127.0.0.1")
+Now the CSV import endpoint.
+Request
+python3 - <<'EOF'
+p='api/views/voters.py'
+s=open(p).read()
+s=s.replace('''from django.db import IntegrityError, transaction
+from rest_framework.views import APIView
+''','''import csv
+import io
+
+from django.core.exceptions import ValidationError as DjangoValidationError
+from django.core.validators import validate_email
+from django.db import IntegrityError, transaction
+from rest_framework.parsers import MultiPartParser
+from rest_framework.views import APIView
+''',1)
+s+='''
+
+# ------------------------------------------------------------ CSV import ----
+MAX_IMPORT_BYTES = 2 * 1024 * 1024
+MAX_IMPORT_ROWS = 5000
+MAX_REPORTED_ERRORS = 100
+
+# Header names accepted in the CSV (case, spaces, dots, dashes and underscores are ignored).
+_HEADER_ALIASES = {
+    "name": {"name", "fullname", "studentname", "votername"},
+    "email": {"email", "emailaddress", "mail"},
+    "matric": {"matricnumber", "matricno", "matric", "studentno", "studentnumber", "studentid", "regno", "regnumber"},
+}
+
+def _norm_header(h):
+    return "".join(ch for ch in (h or "").lower() if ch.isalnum())
+
+class VoterImportView(APIView):
+    """POST multipart/form-data with a CSV in field `file` (columns: name, email, matric number).
+
+    Imported voters get no usable password: they sign in with Google or use "Forgot password".
+    Rows that are invalid or already exist are skipped and reported; the rest ar
+… (last line cut; +120 more rows)
+Response
+compiled
+';'
+['Student Number', 'Full Name', 'Email Address'] ['20/1', 'Ada', 'ada@x.com']
+studentno matricnumber
+Checking how column headers map to field names.
+Request
+sed -n 1,75p api/tests.py
+Response
+"""Covers the SRS Section 14 testing plan."""
+from datetime import timedelta
+
+from django.core.cache import cache
+from django.db import IntegrityError, transaction
+from django.utils import timezone
+from rest_framework.test import APITestCase
+
+from .models import (
+    Ballot, BallotSelection, Candidate, Election, Participation, Position, Role, User,
+)
+
+B = "/api/v1"
+PW = "Passw0rd!123"
+
+
+class Base(APITestCase):
+    def setUp(self):
+        cache.clear()  # reset login throttle between tests
+        self.admin = User.objects.create_user(email="admin@example.edu", password=PW, name="Admin", role=Role.ADMIN)
+        self.v1 = self.make_voter("v1")
+        self.v2 = self.make_voter("v2")
+        self.v3 = self.make_voter("v3")
+
+    def make_voter(self, tag):
+        return User.objects.create_user(
+            email=f"{tag}@example.edu", password=PW, name=tag.upper(), matric_number=f"M/{tag}", role=Role.VOTER
+        )
+
+    def login(self, user):
+        r = self.client.post(f"{B}/auth/login", {"email": user.email, "password": PW}, format="json")
+        self.assertEqual(r.status_code, 200, r.content)
+        return r.json()["data"]["accessToken"]
+
+    def as_user(self, user):
+        self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {self.login(user)}")
+
+    def anon(self):
+        self.client.credentials()
+
+    def build_election(self, status_open=True, grant=(), positions=2, cands=2):
+        """Create election via the API as admin; returns (election_id, {position_id: [candidate_ids]})."""
+        self.as_user(self.admin)
+        now = timezone.now()
+        r = self.client.post(f"{B}/elections", {
+            "title": "Test Election", "description": "d",
+            "startAt": (now - timedelta(hours=1)).isoformat(), "endAt": (now + timedelta(hours=5)).isoformat(),
+        }, format="json")
+        self.assertEqual(r.status_code, 201, r.content)
+        eid = r.json()["data"]["id"]
+        layout = {}
+        for i in range(positions):
+            pr = self.client.post(f"{B}/elections/{eid}/positions", {"name": f"Pos{i}"}, format="json")
+            self.assertEqual(pr.status_code, 201, pr.content)
+            pid = pr.json()["data"]["id"]
+            layout[pid] = []
+            for j in range(cands):
+                cr = self.client.post(f"{B}/positions/{pid}/candidates", {"name": f"C{i}{j}"}, format="json")
+                self.assertEqual(cr.status_code, 201, cr.content)
+                layout[pid].append(cr.json()["data"]["id"])
+        for v in grant:
+            gr = self.client.post(f"{B}/elections/{eid}/eligibility", {"voterId": str(v.id)}, format="json")
+            self.assertEqual(gr.status_code, 201, gr.content)
+        if status_open:
+            r = self.client.post(f"{B}/elections/{eid}/open")
+            self.assertEqual(r.status_code, 200, r.content)
+        return eid, layout
+
+    @staticmethod
+    def ballot(layout, pick=0):
+        return {"selections": [{"positionId": p, "candidateId": c[pick]} for p, c in layout.items()]}
+
+
+class AuthTests(Base):
+    def test_admin_and_voter_login(self):
+Request
+python3 - <<'EOF'
+p='api/tests.py'
+s=open(p).read()
+s=s.replace('''from datetime import timedelta
+
+from django.core.cache''','''from datetime import timedelta
+from unittest import mock
+
+from django.core import mail
+from django.core.cache''',1)
+s=s.replace('''from rest_framework.test import APITestCase
+''','''from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import override_settings
+from rest_framework.test import APITestCase
+''',1)
+s+='''
+
+# ------------------------------------------------- Google, reset, import ----
+@override_settings(GOOGLE_CLIENT_ID="test-client-id")
+class GoogleLoginTests(Base):
+    def _post(self, info):
+        with mock.patch("api.services.google.fetch_tokeninfo", return_value=info):
+            return self.client.post(f"{B}/auth/google", {"accessToken": "tok"}, format="json")
+
+    def test_existing_voter_signs_in(self):
+        r = self._post({"aud": "test-client-id", "email": "V1@example.edu", "email_verified": "true"})
+        self.assertEqual(r.status_code, 200, r.content)
+        self.assertEqual(r.json()["data"]["user"]["email"], "v1@example.edu")
+        self.assertIn("accessToken", r.json()["data"])
+
+    def test_unknown_email_rejected(self):
+        r = self._post({"aud": "test-client-id", "email": "stranger@gmail.com", "email_verified": "true"})
+        self.assertEqual(r.status_code, 403)
+        self.assertEqual(r.json()["error"]["code"], "GOOGLE_ACCOUNT_NOT_FOUND")
+
+    def test_wrong_audience_unverified_and_rejected_token(self):
+… (+109 more rows)
+Response
+ok
+
+Checking row numbers in the import test.
+
+Checking the test cases and moving on to the README.
+
+Request
+cd /home/claude/fe/castit-login && sed -n 15,35p src/Layout/Layout.jsx; sed -n 105,115p src/Layout/Pages/Profile.jsx; sed -n 118,124p src/Layout/Pages/Profile.jsx; cat src/components/LoginPage/LoginPage.css; cat src/components/Shared/PageHeader.jsx; ls .env* 2>/dev/null; cat vite.config.js
+Response
+    { to: "/voter", label: "Dashboard", icon: "bi-grid", end: true },
+    { to: "/voter/elections", label: "Elections", icon: "bi-archive" },
+    { to: "/voter/results", label: "Results", icon: "bi-bar-chart" },
+    { to: "/voter/profile", label: "Profile", icon: "bi-person" },
+    { to: "/voter/help", label: "Help", icon: "bi-info-lg" },
+  ],
+};
+
+export default function Layout({ role = "admin" }) {
+  const navigate = useNavigate();
+  const isAdmin = role === "admin";
+
+  const logout = () => {
+    // TODO: clear your auth token / session here
+    navigate("/");
+  };
+
+  return (
+    <div className={`ci-app ci-${role} d-flex flex-column flex-md-row min-vh-100`}>
+      <aside className="ci-sidebar d-flex flex-column flex-shrink-0 p-3">
+        {/* Brand: old style for admin, logo image for voters */}
+              <StatusBadge status="voted">Voted</StatusBadge>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <button type="button" className="btn btn-ci-outline btn-lg" onClick={() => navigate("/")}>
+        <i className="bi bi-box-arrow-right me-2" />
+        Sign out
+      </button>
+    </>
+
+/* ---------- Admin (simple form, no Figma yet) ---------- */
+function AdminProfile() {
+  const navigate = useNavigate();
+  const [form, setForm] = useState({ name: "Admin User", email: "admin@school.edu.ng" });
+  const [saved, setSaved] = useState(false);
+
+/* Only what Bootstrap can't do: brand colours, background and glass effect. */
+:root {
+  --castit-card: #a97358;
+  --castit-input: #b5c488;
+  --castit-btn: #94a070;
+  --castit-green: #2f5d1e;
+  --castit-ink: #1f3a1a;
+}
+
+.login {
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+}
+
+/* Keeps the panel from stretching on big screens */
+.login__panel {
+  max-width: 980px;
+  background: rgba(255, 255, 255, 0.18);
+  border-color: #6b8e3a !important;
+  backdrop-filter: blur(3px);
+}
+
+.login__logo { max-width: 300px; }
+.login__logo-sm { max-width: 190px; }
+
+.login__card {
+  background: var(--castit-card);
+  color: var(--castit-ink);
+  border: 1px solid #5f8f3d;
+}
+
+.login__title {
+  font-family: "Alike", serif;
+  color: var(--castit-green);
+  text-shadow: 0 3px 4px rgba(0, 0, 0, 0.25);
+}
+
+.login__input,
+.login__input:focus {
+  background-color: var(--castit-input);
+  color: var(--castit-ink);
+}
+.login__input:focus {
+  box-shadow: 0 0 0 0.2rem rgba(47, 93, 30, 0.45);
+}
+
+/* Bootstrap button theming through its own CSS variables */
+.login__btn {
+  --bs-btn-bg: var(--castit-btn);
+  --bs-btn-color: var(--castit-ink);
+  --bs-btn-border-color: transparent;
+  --bs-btn-hover-bg: #a3af80;
+  --bs-btn-hover-color: var(--castit-ink);
+  --bs-btn-hover-border-color: transparent;
+  --bs-btn-active-bg: #86925f;
+  --bs-btn-active-color: var(--castit-ink);
+  --bs-btn-active-border-color: transparent;
+  --bs-btn-focus-shadow-rgb: 47, 93, 30;
+  font-family: "Alike", serif;
+}
+
+.login__rule {
+  border-color: var(--castit-green);
+  opacity: 1;
+}
+export default function PageHeader({ title, subtitle, children }) {
+  return (
+    <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+      <div>
+        <h1 className="h2 fw-semibold mb-0">{title}</h1>
+        {subtitle && <p className="ci-muted mb-0">{subtitle}</p>}
+      </div>
+      {children && <div className="d-flex flex-wrap gap-2">{children}</div>}
+    </div>
+  );
+}
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
+
+export default defineConfig({ plugins: [react()] });
+
+Setting up the frontend files.
+
+Updating login and registration pages.
+
+Adding Google sign-in and a note to the register page.
+
+Wiring up the auth API client and Google sign-in.
+
+Updating the voters list and import flow.
+
+Request
+mkdir -p src/components/AuthPages && cat > src/api.js <<'EOF'
+// One place that talks to the Django backend.
+// Set VITE_API_URL in .env if the backend isn't at http://localhost:8000/api/v1
+const BASE = (import.meta.env.VITE_API_URL || "http://localhost:8000/api/v1").replace(/\/$/, "");
+const SESSION_KEY = "castit_session";
+
+/* ---------- session (token + user) ---------- */
+export function getSession() {
+  try {
+    return JSON.parse(localStorage.getItem(SESSION_KEY));
+  } catch {
+    return null;
+  }
+}
+export function saveSession(session) {
+  try {
+    localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+  } catch {
+    /* storage blocked: the user will just have to sign in again */
+  }
+}
+export function clearSession() {
+  try {
+    localStorage.removeItem(SESSION_KEY);
+  } catch {
+    /* ignore */
+  }
+}
+export const homeFor = (user) => (user?.role === "ADMIN" ? "/admin" : "/voter");
+
+/* ---------- requests ---------- */
+export class ApiError extends Error {
+  constructor(status, code, message) {
+    super(message);
+    this.status = status;
+    this.code = code;
+  }
+}
+
+… (+499 more rows)
+Response
+import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
+import logo from "../assets/castit_logo_white_text_transparent.png";
+import "./Layout.css";
+
+const NAV = {
+  admin: [
+    { to: "/admin", label: "Overview", icon: "bi-grid", end: true },
+    { to: "/admin/elections", label: "Elections", icon: "bi-pencil-square" },
+import { useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { voterUser, votingHistory } from "../../data/mockData.js";
+src/Layout/Pages/Profile.jsx:111:      <button type="button" className="btn btn-ci-outline btn-lg" onClick={() => { logout(); navigate("/"); }}>
+src/Layout/Pages/Profile.jsx:153:          <button type="button" className="btn btn-ci-outline btn-lg ms-auto" onClick={() => { logout(); navigate("/"); }}>
+src/Layout/Layout.jsx:27:  const logout = () => {
+src/Layout/Layout.jsx:28:    logout();
+src/Layout/Layout.jsx:70:          className="ci-logout btn btn-link text-decoration-none d-flex align-items-center gap-3 mt-2"
+src/Layout/Layout.jsx:71:          onClick={logout}

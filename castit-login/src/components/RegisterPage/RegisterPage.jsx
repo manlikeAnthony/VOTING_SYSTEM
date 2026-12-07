@@ -1,5 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { loginWithGoogle, preloadGoogle } from "../../api.js";
+import GoogleIcon from "../for free/GoogleIcon.jsx";
 import Logo from "../for free/Logo.jsx";
 import bg from "../../assets/heyho-visual-D4SjzbHv6pE-unsplash.png";
 import side from "../../assets/spacepixel-creative-fvX-jX5x-hE-unsplash.png";
@@ -8,6 +10,24 @@ import "./RegisterPage.css";
 export default function RegisterPage() {
   const navigate = useNavigate();
   const [form, setForm] = useState({ name: "", email: "", password: "", confirm: "" });
+
+  const [googleError, setGoogleError] = useState("");
+  const [googleBusy, setGoogleBusy] = useState(false);
+
+  useEffect(() => {
+    preloadGoogle().catch(() => {});
+  }, []);
+
+  const handleGoogle = async () => {
+    setGoogleBusy(true);
+    setGoogleError("");
+    try {
+      navigate(await loginWithGoogle());
+    } catch (err) {
+      setGoogleError(err.message);
+      setGoogleBusy(false);
+    }
+  };
 
   const update = (key) => (e) => setForm({ ...form, [key]: e.target.value });
   const mismatch = form.confirm !== "" && form.password !== form.confirm;
@@ -76,6 +96,27 @@ export default function RegisterPage() {
 
               <button type="submit" className="register__btn btn btn-lg rounded-pill shadow align-self-center px-5">
                 SIGN UP
+              </button>
+
+              <div className="d-flex align-items-center gap-3 my-3">
+                <hr className="flex-grow-1 m-0" />
+                <span>OR</span>
+                <hr className="flex-grow-1 m-0" />
+              </div>
+
+              {googleError && (
+                <div className="alert alert-danger py-2" role="alert">
+                  {googleError}
+                </div>
+              )}
+              <button
+                type="button"
+                disabled={googleBusy}
+                className="register__btn btn btn-lg rounded-pill shadow d-flex align-items-center justify-content-center gap-2"
+                onClick={handleGoogle}
+              >
+                <GoogleIcon />
+                {googleBusy ? "PLEASE WAIT…" : "CONTINUE WITH GOOGLE"}
               </button>
 
               <p className="text-center mt-3 mb-0">

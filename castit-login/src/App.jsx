@@ -2,6 +2,9 @@ import { Route, Routes } from "react-router-dom";
 
 import LoginPage from "./components/LoginPage/LoginPage.jsx";
 import RegisterPage from "./components/RegisterPage/RegisterPage.jsx";
+import ForgotPassword from "./components/AuthPages/ForgotPassword.jsx";
+import ResetPassword from "./components/AuthPages/ResetPassword.jsx";
+import RequireAuth from "./components/Shared/RequireAuth.jsx";
 
 import Layout from "./Layout/Layout.jsx";
 import Overview from "./Layout/Pages/Overview.jsx";
@@ -26,9 +29,11 @@ export default function App() {
     <Routes>
       <Route path="/" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
+      <Route path="/forgot-password" element={<ForgotPassword />} />
+      <Route path="/reset-password" element={<ResetPassword />} />
 
       {/* Admin portal */}
-      <Route path="/admin" element={<Layout role="admin" />}>
+      <Route path="/admin" element={<RequireAuth role="admin"><Layout role="admin" /></RequireAuth>}>
         <Route index element={<Overview role="admin" />} />
         <Route path="elections" element={<Election role="admin" />} />
         <Route path="elections/new" element={<CreateElection />} />
@@ -39,12 +44,10 @@ export default function App() {
         <Route path="results/:slug" element={<AdminResultDetail />} />
         <Route path="results/:slug/publish" element={<ExportPublish />} />
         <Route path="profile" element={<Profile />} />
-        <Route path="help" element={<Help />} />
-        <Route path="help/contact" element={<ContactSupport />} />
       </Route>
 
       {/* Voter portal */}
-      <Route path="/voter" element={<Layout role="voter" />}>
+      <Route path="/voter" element={<RequireAuth role="voter"><Layout role="voter" /></RequireAuth>}>
         <Route index element={<Overview role="voter" />} />
         <Route path="elections" element={<Election role="voter" />} />
         <Route path="elections/:id" element={<ElectionOpened />} />

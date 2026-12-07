@@ -1,76 +1,126 @@
-/* Shared theme for all dashboard screens. Bootstrap does the layout;
-   this file only holds brand colours and small component skins. */
-:root {
-  --ci-sidebar: #1f2e1a;
-  --ci-green: #1f2e1a;      /* dark buttons */
-  --ci-leaf: #1f6b3a;       /* headings, bars */
+/* Two themes share one stylesheet:
+   .ci-admin = original admin look, .ci-voter = new voter look.
+   Components read colours from the variables below. */
+
+/* ---------- Theme variables ---------- */
+.ci-app {
   --ci-sage: #b9c48f;
-  --ci-chip: #d6c6a5;
-  --ci-bg: #f3ead9;
-  --ci-border: #e6dcc8;
-  --ci-terracotta: #8b4a32;
   --ci-clay: #c17a5a;
-  --ci-ink: #111;
-  --ci-muted: #6b8f6b;
-  --ci-note: #bfb29a;
-  --ci-grey: #d9d9d9;
+  --ci-terracotta: #8b4a32;
   --ci-orange: #e8703a;
   --ci-peach: #e8a27c;
   --ci-gold: #b8924a;
-}
-
-.ci-app {
-  --bs-body-font-family: "Karla", system-ui, sans-serif;
   font-family: var(--bs-body-font-family);
-  font-size: 1.05rem;
   color: var(--ci-ink);
   background: var(--ci-bg);
 }
-.ci-app h1, .ci-app h2, .ci-app h3, .ci-app h4, .ci-app h5, .ci-app h6 {
+
+.ci-admin {
+  --bs-body-font-family: "Figtree", system-ui, sans-serif;
+  --ci-sidebar: #22301f;
+  --ci-green: #2f4a28;
+  --ci-leaf: #1f2d1c;
+  --ci-ink: #1f2d1c;
+  --ci-muted: #6b6f5e;
+  --ci-bg: #f3ead9;
+  --ci-border: #e2d8c4;
+  --ci-chip: #e6dcc8;
+  --ci-chip-fg: #1f2d1c;
+  --ci-chip-hover: #dccfb5;
+  --ci-chip-weight: 400;
+  --ci-grey: #e6dcc8;
+  --ci-note-bg: #f3e6c8;
+  --ci-note-fg: #6b3d1a;
+  --ci-outline-bg: transparent;
+  --ci-outline-hover: rgba(139, 74, 50, 0.08);
+  --ci-outline-border: #8b4a32;
+  --ci-btn-radius: 0.7rem;
+  --ci-track: #e6dcc8;
+  --ci-bar-win: #2f4a28;
+  --ci-bar-other: #b9c48f;
+}
+
+.ci-voter {
+  --bs-body-font-family: "Karla", system-ui, sans-serif;
+  --ci-sidebar: #1f2e1a;
+  --ci-green: #1f2e1a;
+  --ci-leaf: #1f6b3a;
+  --ci-ink: #111;
+  --ci-muted: #6b8f6b;
+  --ci-bg: #f3ead9;
+  --ci-border: #e6dcc8;
+  --ci-chip: #d6c6a5;
+  --ci-chip-fg: #1f6b3a;
+  --ci-chip-hover: #cdbb97;
+  --ci-chip-weight: 600;
+  --ci-grey: #d9d9d9;
+  --ci-note-bg: #bfb29a;
+  --ci-note-fg: #1f6b3a;
+  --ci-outline-bg: #d9d9d9;
+  --ci-outline-hover: #cdcdcd;
+  --ci-outline-border: #a8664f;
+  --ci-btn-radius: 0.8rem;
+  --ci-track: #d9d9d9;
+  --ci-bar-win: #1f6b3a;
+  --ci-bar-other: #1f6b3a;
+  font-size: 1.05rem;
+}
+.ci-voter h1, .ci-voter h2, .ci-voter h3, .ci-voter h4, .ci-voter h5, .ci-voter h6 {
   font-family: "DM Sans", "Karla", sans-serif;
 }
+
 .ci-main { min-width: 0; }
 .ci-muted { color: var(--ci-muted); }
 .ci-leaf { color: var(--ci-leaf); }
 .ci-gold { color: var(--ci-gold); }
 
-/* ---------- Sidebar ---------- */
+/* ---------- Sidebar (shared structure) ---------- */
 .ci-sidebar { background: var(--ci-sidebar); }
 @media (min-width: 768px) {
-  .ci-sidebar { width: 250px; height: 100vh; position: sticky; top: 0; align-self: flex-start; }
+  .ci-sidebar { height: 100vh; position: sticky; top: 0; align-self: flex-start; }
+  .ci-admin .ci-sidebar { width: 230px; }
+  .ci-voter .ci-sidebar { width: 250px; }
 }
-.ci-logo { width: 170px; max-width: 100%; display: block; }
-.ci-admin-label { color: var(--ci-sage); font-size: 0.95rem; margin: -6px 0 0 4px; }
 
-.ci-nav-link {
-  position: relative;
-  font-family: "Poppins", sans-serif;
-  font-weight: 600;
-  font-size: 0.95rem;
-  color: var(--ci-peach);
-  padding: 0.55rem 0.9rem;
-  white-space: nowrap;
+/* Admin sidebar (original look) */
+.ci-brand-mark { width: 40px; height: 40px; font-size: 1.3rem; background: var(--ci-sage); color: var(--ci-sidebar); }
+.ci-it { color: var(--ci-clay); }
+.ci-admin-label { color: var(--ci-sage); margin-left: 2px; }
+.ci-admin .ci-nav-link { color: #e9e0cd; border-radius: 0.75rem; white-space: nowrap; }
+.ci-admin .ci-nav-link:hover { color: #fff; background: rgba(255, 255, 255, 0.06); }
+.ci-admin .ci-nav-link.active { color: #fff; background: #34503a; }
+.ci-admin .ci-nav-link i { font-size: 1.1rem; }
+.ci-admin .ci-logout { color: #e9e0cd; border-radius: 0.75rem; padding: 0.5rem 1rem; }
+.ci-admin .ci-logout:hover { color: #fff; background: rgba(255, 255, 255, 0.06); }
+.ci-admin .ci-logout i { font-size: 1.1rem; }
+
+/* Voter sidebar (new look) */
+.ci-logo { width: 170px; max-width: 100%; display: block; }
+.ci-voter .ci-nav-link {
+  position: relative; font-family: "Poppins", sans-serif; font-weight: 600; font-size: 0.95rem;
+  color: var(--ci-peach); padding: 0.55rem 0.9rem; white-space: nowrap;
 }
-.ci-nav-link i { font-size: 1.3rem; color: #8c9a86; }
-.ci-nav-link:hover { color: #f3b896; }
-.ci-nav-link.active { color: var(--ci-orange); }
-.ci-nav-link.active i { color: #fff; }
+.ci-voter .ci-nav-link i { font-size: 1.3rem; color: #8c9a86; }
+.ci-voter .ci-nav-link:hover { color: #f3b896; }
+.ci-voter .ci-nav-link.active { color: var(--ci-orange); }
+.ci-voter .ci-nav-link.active i { color: #fff; }
+.ci-voter .ci-logout { font-family: "Poppins", sans-serif; font-weight: 600; font-size: 0.95rem; color: var(--ci-peach); padding: 0.5rem 1rem; }
+.ci-voter .ci-logout:hover { color: #f3b896; }
+.ci-voter .ci-logout i { font-size: 1.5rem; color: #8c9a86; }
 @media (min-width: 768px) {
-  .ci-nav-link { padding: 0.7rem 1rem 0.7rem 2rem; }
-  .ci-nav-link i { font-size: 1.7rem; }
-  .ci-nav-link.active::before {
+  .ci-voter .ci-nav-link { padding: 0.7rem 1rem 0.7rem 2rem; }
+  .ci-voter .ci-nav-link i { font-size: 1.7rem; }
+  .ci-voter .ci-nav-link.active::before {
     content: ""; position: absolute; left: 0; top: 50%; transform: translateY(-50%);
     width: 3px; height: 46px; background: #fff; border-radius: 3px;
   }
+  .ci-voter .ci-logout { padding-left: 2rem; }
 }
-.ci-logout { font-family: "Poppins", sans-serif; font-weight: 600; font-size: 0.95rem; color: var(--ci-peach); }
-.ci-logout:hover { color: #f3b896; }
-.ci-logout i { font-size: 1.5rem; color: #8c9a86; }
 
 /* ---------- Cards / notes ---------- */
-.ci-card { background: #fff; border: 1px solid var(--ci-border); border-radius: 1.1rem; }
+.ci-card { background: #fff; border: 1px solid var(--ci-border); border-radius: 1rem; }
 .ci-stat { background: var(--ci-chip); border-radius: 1rem; }
-.ci-note { background: var(--ci-note); color: var(--ci-leaf); border-radius: 0.9rem; font-weight: 500; }
+.ci-note { background: var(--ci-note-bg); color: var(--ci-note-fg); border-radius: 0.9rem; font-weight: 500; }
 .ci-banner { background: #f3e6c8; color: #6b3d1a; border-radius: 0.9rem; }
 .ci-back { color: var(--ci-muted); }
 .ci-back:hover { color: var(--ci-ink); }
@@ -80,39 +130,40 @@
 .ci-gold-link:hover { text-decoration: underline; color: var(--ci-gold); }
 .ci-rows > * + * { border-top: 1px solid var(--ci-border); }
 
-/* ---------- Buttons (themed through Bootstrap's own variables) ---------- */
+/* ---------- Buttons ---------- */
 .btn-ci {
   --bs-btn-bg: var(--ci-green); --bs-btn-color: #fff; --bs-btn-border-color: var(--ci-green);
-  --bs-btn-hover-bg: #2c4025; --bs-btn-hover-color: #fff; --bs-btn-hover-border-color: #2c4025;
-  --bs-btn-active-bg: #16220f; --bs-btn-active-color: #fff; --bs-btn-active-border-color: #16220f;
+  --bs-btn-hover-bg: color-mix(in srgb, var(--ci-green) 82%, #fff); --bs-btn-hover-color: #fff; --bs-btn-hover-border-color: color-mix(in srgb, var(--ci-green) 82%, #fff);
+  --bs-btn-active-bg: color-mix(in srgb, var(--ci-green) 85%, #000); --bs-btn-active-color: #fff; --bs-btn-active-border-color: color-mix(in srgb, var(--ci-green) 85%, #000);
   --bs-btn-disabled-bg: #7d8a77; --bs-btn-disabled-border-color: #7d8a77; --bs-btn-disabled-color: #fff;
-  --bs-btn-focus-shadow-rgb: 31, 46, 26; --bs-btn-border-radius: 0.8rem; font-weight: 600;
+  --bs-btn-focus-shadow-rgb: 31, 46, 26; --bs-btn-border-radius: var(--ci-btn-radius); font-weight: 500;
 }
 .btn-ci-outline {
-  --bs-btn-bg: var(--ci-grey); --bs-btn-color: var(--ci-terracotta); --bs-btn-border-color: #a8664f;
-  --bs-btn-hover-bg: #cdcdcd; --bs-btn-hover-color: var(--ci-terracotta); --bs-btn-hover-border-color: #a8664f;
-  --bs-btn-active-bg: #c2c2c2; --bs-btn-active-color: var(--ci-terracotta); --bs-btn-active-border-color: #a8664f;
-  --bs-btn-focus-shadow-rgb: 139, 74, 50; --bs-btn-border-radius: 0.8rem; font-weight: 500;
+  --bs-btn-bg: var(--ci-outline-bg); --bs-btn-color: var(--ci-terracotta); --bs-btn-border-color: var(--ci-outline-border);
+  --bs-btn-hover-bg: var(--ci-outline-hover); --bs-btn-hover-color: var(--ci-terracotta); --bs-btn-hover-border-color: var(--ci-outline-border);
+  --bs-btn-active-bg: var(--ci-outline-hover); --bs-btn-active-color: var(--ci-terracotta); --bs-btn-active-border-color: var(--ci-outline-border);
+  --bs-btn-focus-shadow-rgb: 139, 74, 50; --bs-btn-border-radius: var(--ci-btn-radius); font-weight: 500;
 }
 .ci-chip {
-  --bs-btn-bg: var(--ci-chip); --bs-btn-color: var(--ci-leaf); --bs-btn-border-color: transparent;
-  --bs-btn-hover-bg: #cdbb97; --bs-btn-hover-color: var(--ci-leaf); --bs-btn-hover-border-color: transparent;
+  --bs-btn-bg: var(--ci-chip); --bs-btn-color: var(--ci-chip-fg); --bs-btn-border-color: transparent;
+  --bs-btn-hover-bg: var(--ci-chip-hover); --bs-btn-hover-color: var(--ci-chip-fg); --bs-btn-hover-border-color: transparent;
   --bs-btn-active-bg: var(--ci-green); --bs-btn-active-color: #fff; --bs-btn-active-border-color: var(--ci-green);
-  --bs-btn-border-radius: 0.7rem; --bs-btn-padding-y: 0.3rem; font-weight: 600;
+  --bs-btn-border-radius: 0.7rem; font-weight: var(--ci-chip-weight);
 }
+.ci-voter .ci-chip { --bs-btn-padding-y: 0.3rem; }
 
 /* ---------- Badges ---------- */
-.ci-badge { font-weight: 600; padding: 0.45em 0.9em; }
-.ci-badge--dark { background: var(--ci-green); color: #fff; }
-.ci-badge--green { background: #b6cfa8; color: #2f5d1e; }
-.ci-badge--sand { background: var(--ci-chip); color: #6b5a45; }
-.ci-badge--amber { background: #ead29a; color: #7a4a14; }
+.ci-badge { font-weight: 600; padding: 0.45em 0.9em; background: var(--ci-chip); color: #6b5a45; }
+.ci-badge--voting, .ci-badge--pending, .ci-badge--tie, .ci-badge--tied { background: #ead29a; color: #7a4a14; }
+.ci-admin :is(.ci-badge--open, .ci-badge--published, .ci-badge--active, .ci-badge--winner, .ci-badge--voted) { background: #dfead6; color: #2f5d1e; }
+.ci-voter .ci-badge--open { background: var(--ci-green); color: #fff; }
+.ci-voter :is(.ci-badge--winner, .ci-badge--voted, .ci-badge--active) { background: #b6cfa8; color: #2f5d1e; }
 
 /* ---------- Forms ---------- */
 .ci-app .form-control,
 .ci-app .form-select { border-color: var(--ci-border); border-radius: 0.7rem; padding: 0.7rem 1rem; color: var(--ci-ink); }
 .ci-app .form-control:focus,
-.ci-app .form-select:focus { border-color: var(--ci-green); box-shadow: 0 0 0 0.2rem rgba(31, 46, 26, 0.2); }
+.ci-app .form-select:focus { border-color: var(--ci-green); box-shadow: 0 0 0 0.2rem rgba(47, 74, 40, 0.2); }
 .ci-app .form-label { color: var(--ci-muted); }
 .ci-app .input-group-text { background: #fff; border-color: var(--ci-border); color: var(--ci-muted); }
 .ci-app .ci-grey-input { background-color: var(--ci-grey); border-color: transparent; }
@@ -138,11 +189,12 @@
 .ci-icon-circle { width: 104px; height: 104px; background: var(--ci-chip); color: var(--ci-terracotta); font-size: 2.6rem; }
 
 /* Result bars */
-.ci-progress { --bs-progress-height: 0.55rem; --bs-progress-bg: var(--ci-grey); --bs-progress-border-radius: 1rem; }
-.ci-bar--win { --bs-progress-bar-bg: var(--ci-leaf); }
+.ci-progress { --bs-progress-height: 0.6rem; --bs-progress-bg: var(--ci-track); --bs-progress-border-radius: 1rem; }
+.ci-bar--win { --bs-progress-bar-bg: var(--ci-bar-win); }
+.ci-bar--other { --bs-progress-bar-bg: var(--ci-bar-other); }
 .ci-bar--tie { --bs-progress-bar-bg: var(--ci-clay); }
 
-/* Ballot choices */
+/* Ballot choices (voter) */
 .ci-choice { background: #fff; border: 2px solid transparent; border-radius: 1.2rem; text-align: left; cursor: pointer; }
 .ci-choice:hover { border-color: var(--ci-chip); }
 .ci-choice--on, .ci-choice--on:hover { border-color: var(--ci-green); }

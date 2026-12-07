@@ -14,7 +14,7 @@ export default function PositionResults({ position, showTitle = true }) {
       {sorted.map(([name, votes]) => {
         const pct = Math.round((votes / total) * 100);
         const leading = votes === top;
-        const bar = leading && tie ? "ci-bar--tie" : "ci-bar--win";
+        const bar = leading ? (tie ? "ci-bar--tie" : "ci-bar--win") : "ci-bar--other";
         return (
           <div key={name} className="mb-3">
             <div className="d-flex align-items-center justify-content-between mb-1">

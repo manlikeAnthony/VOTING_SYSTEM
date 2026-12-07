@@ -1,24 +1,8 @@
-const TONE = {
-  open: "dark",
-  voting: "amber",
-  closed: "sand",
-  published: "sand",
-  upcoming: "sand",
-  awaiting: "sand",
-  inactive: "sand",
-  winner: "green",
-  voted: "green",
-  active: "green",
-  verified: "sand",
-  pending: "amber",
-  tie: "amber",
-  tied: "amber",
-};
-
+// Colours come from the theme in Layout.css (admin and voter look different)
 export default function StatusBadge({ status, children, className = "" }) {
   const key = status.toLowerCase().split(" ")[0];
   return (
-    <span className={`badge rounded-pill ci-badge ci-badge--${TONE[key] ?? "sand"} ${className}`}>
+    <span className={`badge rounded-pill ci-badge ci-badge--${key} ${className}`}>
       {children ?? status}
     </span>
   );
